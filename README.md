@@ -1,0 +1,47 @@
+# Couple Planner
+
+A shared planner for two: calendar, to-dos, shopping list, meal plan, expenses and notes.
+It is a web app you add to your iPhone Home Screen. It works offline, and syncs between
+your two phones through a free Firebase database.
+
+## Using it
+1. Open the app's address in Safari on your iPhone.
+2. Tap **Share**, then **Add to Home Screen**.
+3. Open it from the Home Screen and enter your names.
+4. In **More → Sharing and settings**, tap **Invite your partner** and send them the message.
+   They open the link, add it to their Home Screen, and choose **Join with a code**.
+
+Until Firebase is connected (below), everything stays on the phone you use it on.
+
+## Connecting Firebase (one time, about 10 minutes, free)
+1. Go to https://console.firebase.google.com and sign in with a Google account.
+2. **Create a project** (any name, e.g. "couple-planner"). You can turn Google Analytics off.
+3. **Build → Authentication → Get started → Sign-in method → Anonymous → Enable.**
+4. **Authentication → Settings → Authorized domains → Add domain:** the address the app is hosted at,
+   for example `yourname.github.io`.
+5. **Build → Firestore Database → Create database.** Pick a location near you, start in **production mode**.
+6. **Firestore → Rules:** replace everything with the contents of `firestore.rules` from this repository, then **Publish**.
+7. **Project settings (gear icon) → General → Your apps → Web (`</>`)**. Give it a nickname and register it.
+   Copy the `firebaseConfig` values it shows into `src/lib/config.ts`.
+   These values are not secret; the rules in step 6 are what protect your data.
+
+The free Spark plan is far more than two people need.
+
+## How sharing works
+- The first person taps **Start our shared planner**. That creates a household with a 10-character invite code.
+- The second person joins with that code. Each phone signs in anonymously, so nobody needs a password.
+- Each phone keeps a full copy of your data, so it works with no signal. Changes sync when the phone is back online.
+- If someone deletes the app, they can join again with the same invite code (find it in Sharing and settings).
+
+## Developing
+```
+npm install
+npm run dev      # local dev server
+npm run build    # production build into dist/
+```
+Pushing to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`
+(Settings → Pages → Source: GitHub Actions).
+
+## What a web app can't do on iPhone
+- No Home Screen widgets.
+- It can't read Apple Calendar directly. Each event has a **+Cal** button that adds it to Apple Calendar.
