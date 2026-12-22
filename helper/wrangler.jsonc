@@ -1,0 +1,11 @@
+{
+  // The small online helper that connects the planner to one iCloud calendar.
+  // Its settings (Apple password and so on) are stored as secrets in Cloudflare, never in this file.
+  "name": "couple-planner-helper",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "keep_vars": true,
+  "observability": { "enabled": false }
+}

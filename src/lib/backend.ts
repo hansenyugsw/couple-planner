@@ -15,6 +15,7 @@ export interface Backend {
   remove(col: ColName, id: string): Promise<void>;
   subscribeMeta(cb: (m: Meta) => void): () => void;
   setMeta(m: Meta): Promise<void>;
+  token(): Promise<string>; // proves to the calendar helper who is asking
 }
 
 const SESSION_KEY = 'cp.session';
@@ -45,6 +46,7 @@ class LocalBackend implements Backend {
   async remove(col: ColName, id: string) { const all = this.read(col) || {}; delete all[id]; this.write(col, all); }
   subscribeMeta(cb: (m: Meta) => void) { return this.on('meta', () => cb(this.read('meta') || { names: { a: 'Me', b: 'Partner' } })); }
   async setMeta(m: Meta) { this.write('meta', m); }
+  async token() { return ''; }
 }
 
 /* ---------- Cloud: Firebase, with an offline copy on each phone ---------- */
@@ -64,7 +66,7 @@ async function fb() {
     await new Promise<void>((res) => { const off = auth.onAuthStateChanged(a, () => { off(); res(); }); });
   }
   if (!a.currentUser) await auth.signInAnonymously(a);
-  return { fs, db, uid: a.currentUser!.uid };
+  return { fs, db, uid: a.currentUser!.uid, user: () => a.currentUser! };
 }
 
 class CloudBackend implements Backend {
@@ -85,6 +87,7 @@ class CloudBackend implements Backend {
     });
   }
   async setMeta(m: Meta) { void this.f.fs.updateDoc(this.f.fs.doc(this.f.db, 'households', this.household), { names: m.names }); }
+  async token() { return this.f.user().getIdToken(); }
 }
 
 // Invite codes: 10 characters without look-alikes (no 0/O, 1/I/L).
