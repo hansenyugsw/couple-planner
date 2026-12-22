@@ -44,4 +44,8 @@ Pushing to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`
 
 ## What a web app can't do on iPhone
 - No Home Screen widgets.
-- It can't read Apple Calendar directly. Each event has a **+Cal** button that adds it to Apple Calendar.
+- It can't read Apple Calendar directly. The free calendar helper does that instead (below). Without it, each event
+  has a **+Cal** button that adds it to Apple Calendar.
+
+## Connecting Apple Calendar
+Optional. A small free helper on Cloudflare reads and writes one iCloud calendar. See [helper/README.md](helper/README.md).

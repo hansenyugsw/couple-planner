@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useStore } from '../lib/store';
 import { saveSession } from '../lib/backend';
 import { hasCloud } from '../lib/config';
+import { forgetApple, helperUrl } from '../lib/apple';
 import { Card, Field } from '../components/ui';
 
 export default function Settings() {
@@ -23,7 +24,7 @@ export default function Settings() {
         <Field label="Person 1" value={a} onChange={(e) => setA(e.target.value)} placeholder="Person 1" />
         <Field label="Person 2" value={b} onChange={(e) => setB(e.target.value)} placeholder="Person 2" />
         <p className="hint">On this phone you are {name(me)}.</p>
-        <button className="primary" onClick={() => { void backend.setMeta({ names: { a: a.trim() || 'Person 1', b: b.trim() || 'Person 2' } }); say('Names saved.'); }}>Save names</button>
+        <button className="primary" onClick={() => { void backend.setMeta({ names: { ...meta.names, a: a.trim() || 'Person 1', b: b.trim() || 'Person 2' } }); say('Names saved.'); }}>Save names</button>
       </Card>
 
       {backend.mode === 'cloud' ? (
@@ -43,13 +44,52 @@ export default function Settings() {
         </Card>
       )}
 
+      {backend.mode === 'cloud' && <AppleCard />}
+
       <Card>
         <h3>On this phone</h3>
         <button className="link left" onClick={() => {
-          if (confirmLeave(session.mode)) { saveSession(null); location.reload(); }
+          if (confirmLeave(session.mode)) { forgetApple(); saveSession(null); location.reload(); }
         }}>{session.mode === 'cloud' ? 'Leave this household on this phone' : 'Start over'}</button>
       </Card>
     </>
+  );
+}
+
+function AppleCard() {
+  const { meta, backend, apple, plannerEvents, moveToApple, say } = useStore();
+  const [url, setUrl] = useState('');
+  const connect = () => {
+    const u = helperUrl(url);
+    if (!u) { say('That doesn\'t look like a web address.'); return; }
+    void backend.setMeta({ names: { ...meta.names, helper: u } }); setUrl('');
+  };
+  const disconnect = () => {
+    if (!window.confirm('Both phones will stop showing the Apple calendar here. Nothing is deleted from Apple Calendar.')) return;
+    const { helper: _, ...names } = meta.names; void backend.setMeta({ names }); forgetApple();
+  };
+
+  if (!apple.on) return (
+    <Card>
+      <h3>Apple Calendar</h3>
+      <p className="small">See and change an iCloud calendar here. It needs the free calendar helper to be set up first.</p>
+      <Field label="Helper address" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Helper address" inputMode="url" autoCapitalize="none" autoCorrect="off" />
+      <button className="primary" disabled={!url.trim()} onClick={connect}>Connect</button>
+    </Card>
+  );
+  return (
+    <Card>
+      <h3>Apple Calendar</h3>
+      {apple.problem ? <p className="error small">{apple.problem}</p>
+        : <p className="small">{apple.checked ? `Connected. Last updated ${new Date(apple.checked).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}.` : 'Connecting…'}</p>}
+      {apple.waiting > 0 && <div className="row between"><span className="small">{apple.waiting} {apple.waiting === 1 ? 'change' : 'changes'} waiting to sync</span>
+        <button className="link" onClick={() => { if (window.confirm('Forget the changes that haven\'t reached Apple Calendar?')) apple.discard(); }}>Discard</button></div>}
+      <button className="primary" onClick={apple.refresh}>Update now</button>
+      {plannerEvents.length > 0 && !apple.problem && <button className="link left" onClick={() => {
+        if (window.confirm(`Move ${plannerEvents.length} planner events into the connected Apple calendar?`)) moveToApple(plannerEvents);
+      }}>Move {plannerEvents.length} planner-only {plannerEvents.length === 1 ? 'event' : 'events'} to Apple Calendar</button>}
+      <button className="link left" onClick={disconnect}>Disconnect</button>
+    </Card>
   );
 }
 

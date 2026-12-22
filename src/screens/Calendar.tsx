@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useStore, COLORS } from '../lib/store';
 import { addDays, addMonths, dow, DOW, fmtTime, iso, longDay, MONTHS, parse, short, today, weekStart } from '../lib/dates';
 import type { CalEvent, Owner } from '../lib/types';
@@ -21,14 +21,35 @@ function icsFor(e: CalEvent) {
   return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(lines.join('\r\n'));
 }
 
+// A row for the second day of a trip still edits the whole event, from its first day.
+const base = (e: CalEvent) => ({ title: e.title, date: e.apple?.date || e.date, time: e.apple ? e.apple.time : e.time, owner: e.owner });
+
+function EditEvent({ e, save, cancel }: { e: CalEvent; save: (f: ReturnType<typeof base>) => void; cancel: () => void }) {
+  const [f, setF] = useState(() => base(e));
+  return (
+    <div className="editev">
+      <Field label="Event name" value={f.title} onChange={(x) => setF({ ...f, title: x.target.value })} />
+      <div className="row">
+        <Field label="Date" type="date" value={f.date} onChange={(x) => setF({ ...f, date: x.target.value })} />
+        <Field label="Time, empty for all day" type="time" value={f.time} onChange={(x) => setF({ ...f, time: x.target.value })} />
+        {f.time && <button className="link" onClick={() => setF({ ...f, time: '' })}>All day</button>}
+      </div>
+      <div className="row between"><button className="link" onClick={cancel}>Cancel</button>
+        <button className="primary" disabled={!f.title.trim() || !f.date} onClick={() => save({ ...f, title: f.title.trim() })}>Save</button></div>
+    </div>
+  );
+}
+
 export default function Calendar() {
-  const { events, me, partner, put, patch, del, say } = useStore();
+  const { events, apple, me, partner, addEvent, editEvent, removeEvent, moveToApple, say } = useStore();
+  const [editing, setEditing] = useState('');
   const [view, setView] = useState<'week' | 'month'>('week');
   const [day, setDay] = useState(today());
   const [title, setTitle] = useState('');
   const [time, setTime] = useState('18:00');
   const [owner, setOwner] = useState<Owner>('both');
   const t = today();
+  useEffect(() => { apple.look(day); setEditing(''); }, [day, apple.on]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ws = weekStart(day);
   const week = Array.from({ length: 7 }, (_, i) => addDays(ws, i));
@@ -43,8 +64,8 @@ export default function Calendar() {
 
   const add = () => {
     if (!title.trim()) return;
-    put('events', { title: title.trim(), date: day, time, owner }, `added ${title.trim()} on ${short(day)}`);
-    setTitle(''); say('Added to the calendar.');
+    addEvent({ title: title.trim(), date: day, time, owner }, `added ${title.trim()} on ${short(day)}`);
+    setTitle(''); say(apple.on ? 'Added. It will show in Apple Calendar too.' : 'Added to the calendar.');
   };
 
   const dayBtn = (d: string) => {
@@ -89,15 +110,27 @@ export default function Calendar() {
 
       <Card>
         <div className="row between"><h2>{longDay(day)}</h2>{day !== t && <button className="link" onClick={() => setDay(t)}>Today</button>}</div>
-        {dayEvents.map((e) => (
+        {dayEvents.map((e) => (editing === e.id ? (
+          <EditEvent key={e.id} e={e} cancel={() => setEditing('')} save={(f) => {
+            editEvent(e, f, `changed ${f.title}`); setEditing(''); say('Saved.');
+          }} />
+        ) : (
           <div key={e.id} className="listrow">
             <span className="time">{fmtTime(e.time)}</span>
-            <span className="grow">{e.title}</span>
-            <a className="mini" href={icsFor(e)} download={`${e.title}.ics`} aria-label={`Add ${e.title} to Apple Calendar`}>+Cal</a>
-            <OwnerTag owner={e.owner} label="Change who this is for" onClick={() => patch('events', e.id, { owner: cycle(e.owner, me, partner) })} />
-            <DeleteBtn label={`Delete ${e.title}`} onClick={() => del('events', e.id, `removed ${e.title}`)} />
+            {e.apple?.locked
+              ? <span className="grow col"><span>{e.title}</span><span className="small muted-ink">{e.apple.locked === 'repeats' ? 'Repeats' : 'Invitation'}. Change it in Apple Calendar.</span></span>
+              : <button className="grow evbtn" aria-label={`Edit ${e.title}`} onClick={() => setEditing(e.id)}>
+                  <span>{e.title}</span>{e.apple?.pending && <span className="small muted-ink">Waiting to sync</span>}
+                </button>}
+            {!e.apple && (apple.on
+              ? <button className="mini" aria-label={`Move ${e.title} to Apple Calendar`} onClick={() => moveToApple([e])}>Move</button>
+              : <a className="mini" href={icsFor(e)} download={`${e.title}.ics`} aria-label={`Add ${e.title} to Apple Calendar`}>+Cal</a>)}
+            {e.apple?.locked ? <OwnerTag owner={e.owner} /> : <>
+              <OwnerTag owner={e.owner} label="Change who this is for" onClick={() => editEvent(e, { ...base(e), owner: cycle(e.owner, me, partner) })} />
+              <DeleteBtn label={`Delete ${e.title}`} onClick={() => removeEvent(e, `removed ${e.title}`)} />
+            </>}
           </div>
-        ))}
+        )))}
         {!dayEvents.length && <p className="muted">Nothing planned.</p>}
       </Card>
 
@@ -108,7 +141,8 @@ export default function Calendar() {
           <label className="fieldwrap narrow"><span className="sr">Time</span><input className="field" type="time" value={time} onChange={(e) => setTime(e.target.value)} /></label>
         </div>
         <div className="row wrap"><span className="lbl">For</span><OwnerPills value={owner} onChange={setOwner} /><button className="primary push" onClick={add}>Add</button></div>
-        <p className="hint">Tap +Cal on an event to also put it in Apple Calendar.</p>
+        <p className="hint">{apple.on ? 'New events go into your Apple calendar. Tap an event to change it.' : 'Tap an event to change it, or +Cal to also put it in Apple Calendar.'}</p>
+        {apple.problem && <p className="error small">{apple.problem} You're seeing the last saved copy.</p>}
       </Card>
     </>
   );
