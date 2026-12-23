@@ -26,10 +26,11 @@ export interface Expense { id: string; what: string; amount: number; cat: string
 export interface Note { id: string; title: string; body: string; at: number }
 export interface Activity { id: string; by: Person; text: string; at: number }
 // helper: address of the Apple Calendar helper. stores: shops the couple added themselves.
+// hiddenStores: ready-made shops they removed.
 // cuisines: the ones they cook, for random picks. There are no built-in ones, on purpose.
 // They sit inside names because that is the only household field the published Firestore rules let members change.
-export interface Meta { names: { a: string; b: string; helper?: string; stores?: string[]; cuisines?: string[] } }
-export type SharedList = 'stores' | 'cuisines';
+export interface Meta { names: { a: string; b: string; helper?: string; stores?: string[]; hiddenStores?: string[]; cuisines?: string[] } }
+export type SharedList = 'stores' | 'hiddenStores' | 'cuisines';
 
 export interface Collections {
   events: CalEvent; todos: Todo; shop: ShopItem; meals: Meal; expenses: Expense; notes: Note; activity: Activity;
