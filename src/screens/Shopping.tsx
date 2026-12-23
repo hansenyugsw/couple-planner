@@ -4,7 +4,8 @@ import { when } from '../lib/dates';
 import type { ShopItem } from '../lib/types';
 import { Card, Check, DeleteBtn, Field, OwnerTag, Pills } from '../components/ui';
 
-export const STORES = ['Grocery', 'Target', 'Costco', 'Asian market', 'Pharmacy', 'Other'];
+const READY_MADE = ['Grocery', 'Target', 'Costco', 'Asian market', 'Pharmacy'];
+const OTHER = 'Other'; // always offered, so an item can be added with every store removed
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
 export function useAddShop() {
@@ -20,13 +21,15 @@ export default function Shopping() {
   const { shop, meta, backend, me, name, patch, del, say } = useStore();
   const addShop = useAddShop();
   const [text, setText] = useState('');
-  const [picked, setStore] = useState('Grocery');
+  const [picked, setStore] = useState('');
   const [open, setOpen] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
 
-  const own = meta.names.stores || [];
-  const stores = [...STORES.slice(0, -1), ...own, 'Other'];
-  const store = stores.includes(picked) ? picked : 'Grocery'; // the other phone may have removed it
-  const storeOf = (x: ShopItem) => x.store || 'Other';
+  const hidden = meta.names.hiddenStores || [];
+  const removable = [...READY_MADE.filter((s) => !hidden.includes(s)), ...(meta.names.stores || [])];
+  const stores = [...removable, OTHER];
+  const store = stores.includes(picked) ? picked : stores[0]; // either phone may have removed it
+  const storeOf = (x: ShopItem) => x.store || OTHER;
   // Items can name a store that is no longer offered. They keep their own heading.
   const headings = Array.from(new Set([...stores, ...shop.map(storeOf)]));
 
@@ -38,12 +41,18 @@ export default function Shopping() {
   const buy = (x: ShopItem) => { patch('shop', x.id, { done: true, boughtBy: me, boughtAt: Date.now() }); setOpen(null); };
   const putBack = (x: ShopItem) => patch('shop', x.id, { done: false, boughtBy: null, boughtAt: null });
   const addStore = (n: string) => {
+    const ready = READY_MADE.find((s) => same(s, n));
+    if (ready) { if (hidden.includes(ready)) void backend.removeFrom('hiddenStores', ready); return ready; }
     const known = headings.find((s) => same(s, n));
     if (known && stores.includes(known)) return known;
     void backend.addTo('stores', known || n);
     return known || n;
   };
-  const removeStore = () => { void backend.removeFrom('stores', store); setStore('Grocery'); say(`${store} removed from your stores.`); };
+  const removeStore = (s: string) => {
+    if (READY_MADE.includes(s)) void backend.addTo('hiddenStores', s); else void backend.removeFrom('stores', s);
+    if (removable.length === 1) setEditing(false);
+    say(left.some((x) => storeOf(x) === s) ? `${s} removed. Its items stay on your list.` : `${s} removed.`);
+  };
 
   return (
     <>
@@ -52,9 +61,16 @@ export default function Shopping() {
           <Field label="Add an item" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} placeholder="Add an item" />
           <button className="primary" onClick={add}>Add</button>
         </div>
-        <span className="small muted-ink">Where to buy it</span>
-        <StorePicker value={store} stores={stores} onPick={setStore} addStore={addStore} />
-        {own.includes(store) && <button className="link small left" onClick={removeStore}>Remove {store} from your stores</button>}
+        <div className="row between">
+          <span className="small muted-ink">{editing ? 'Your stores' : 'Where to buy it'}</span>
+          {(editing || removable.length > 0) && <button className="link" aria-label={editing ? 'Done editing stores' : 'Edit stores'} onClick={() => setEditing(!editing)}>{editing ? 'Done' : 'Edit'}</button>}
+        </div>
+        {editing ? <>
+          <div className="pills">
+            {removable.map((s) => <button key={s} className="pill" aria-label={`Remove ${s}`} onClick={() => removeStore(s)}>{s} <span className="muted-ink" aria-hidden="true">✕</span></button>)}
+          </div>
+          <p className="hint">Tap one to remove it for both of you. Items already on your list stay. To bring a store back, add it again by name.</p>
+        </> : <StorePicker value={store} stores={stores} onPick={setStore} addStore={addStore} />}
       </Card>
 
       {groups.map((g) => (
