@@ -25,7 +25,7 @@ export function Pills<T extends string>({ value, options, onChange, label }: {
   return (
     <div className="pills" role="group" aria-label={label}>
       {options.map((o) => {
-        const on = o.v === value; const c = o.tone ? { ...tones[o.tone], line: tones[o.tone].bg } : { bg: 'var(--accent-soft)', fg: 'var(--accent-dark)', line: 'var(--accent)' };
+        const on = o.v === value; const c = o.tone ? { ...tones[o.tone], line: tones[o.tone].dot } : { bg: 'var(--accent-soft)', fg: 'var(--accent-dark)', line: 'var(--accent)' };
         return (
           <button key={o.v} className="pill" aria-pressed={on} onClick={() => onChange(o.v)}
             style={on ? { background: c.bg, color: c.fg, borderColor: c.line } : undefined}>{o.label}</button>

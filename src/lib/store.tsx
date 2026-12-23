@@ -13,7 +13,7 @@ export type Fields = AppleFields & Pick<CalEvent, 'repeat' | 'every' | 'until'>;
 export type Scope = 'one' | 'later';
 
 // Everyone's color, by CSS variables in styles.css, once for light and once for dark.
-// bg: dots and filled tags. fg: text on bg. ink: a name written on a card.
+// dot: dots and stripes. bg: name tags. fg: text on bg. ink: a name written on a card.
 export const PALETTE: { v: Color; label: string }[] = [
   { v: 'orange', label: 'Orange' }, { v: 'blue', label: 'Blue' }, { v: 'aqua', label: 'Aqua' }, { v: 'yellow', label: 'Yellow' }, { v: 'black', label: 'Black, or white in dark mode' }
 ];
@@ -28,7 +28,7 @@ export function pickColor(now: Colors, who: Who, v: Color): Colors {
   const had = (Object.keys(now) as Who[]).find((w) => now[w] === v);
   return { ...now, ...(had && { [had]: now[who] }), [who]: v };
 }
-const toned = (c: Color) => ({ bg: `var(--c-${c})`, fg: `var(--c-${c}-fg)`, ink: `var(--c-${c}-ink)` });
+const toned = (c: Color) => ({ dot: `var(--c-${c})`, bg: `var(--c-${c}-tag)`, fg: `var(--c-${c}-fg)`, ink: `var(--c-${c}-ink)` });
 export type Tones = Record<Who, ReturnType<typeof toned>>;
 
 // Who a to-do is for. Once the pet's name is removed, its to-dos belong to both people.

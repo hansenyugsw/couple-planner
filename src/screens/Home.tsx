@@ -31,7 +31,7 @@ export default function Home({ go }: { go: Go }) {
         <div className="row between"><h2>Today together</h2><button className="link" onClick={() => go('cal')}>Calendar</button></div>
         {todays.map((e) => (
           <div key={e.id} className="listrow">
-            <span className="stripe" style={{ background: tones[e.owner].bg }} />
+            <span className="stripe" style={{ background: tones[e.owner].dot }} />
             <div className="grow col"><span className="strong">{e.title}</span><span className="small muted-ink">{fmtTime(e.time)}</span></div>
             <OwnerTag owner={e.owner} />
           </div>
@@ -61,7 +61,7 @@ export default function Home({ go }: { go: Go }) {
         {upNext.map((e) => (
           <div key={e.id + e.date} className="row upnext">
             <span className="daylbl">{DOW[dow(e.date)]}</span>
-            <i className={`dot ${e.owner}`} style={{ background: tones[e.owner].bg }} />
+            <i className={`dot ${e.owner}`} style={{ background: tones[e.owner].dot }} />
             <span className="grow">{e.title}</span>
             <span className="small muted-ink">{fmtTime(e.time)}</span>
           </div>
