@@ -22,8 +22,10 @@ export interface ShopItem {
   id: string; name: string; store: string; by: Person; done: boolean; at: number;
   boughtBy?: Person | null; boughtAt?: number | null;
 }
-// name is empty when only a cuisine is chosen. cuisine: missing means go by the dish, '' means deliberately none.
-export interface Meal { id: string; date: string; name: string; cuisine?: string }
+// name is empty when only a cuisine or how is chosen. cuisine: missing means go by the dish, '' means deliberately none.
+// how: cooked at home, or takeout or delivery. Missing or '' when they haven't said.
+export interface Meal { id: string; date: string; name: string; cuisine?: string; how?: MealHow | '' }
+export type MealHow = 'cooked' | 'takeout';
 export interface Expense { id: string; what: string; amount: number; cat: string; by: Person; shared: boolean; date: string }
 export interface Note { id: string; title: string; body: string; at: number }
 export interface Activity { id: string; by: Person; text: string; at: number }

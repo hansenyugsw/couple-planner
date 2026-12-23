@@ -2,7 +2,14 @@ import { useState } from 'react';
 import { useStore } from '../lib/store';
 import { addDays, DOW, short, today, weekStart } from '../lib/dates';
 import { cuisineOf, cuisineOfDish, mealTitle, randomCuisine, same } from '../lib/cuisines';
+import type { Meal, MealHow } from '../lib/types';
 import { Card, Field } from '../components/ui';
+
+const HOW: { v: MealHow; label: string; short: string }[] = [
+  { v: 'cooked', label: 'Cooked', short: 'Cooked' }, { v: 'takeout', label: 'Takeout or delivery', short: 'Takeout' }
+];
+// The small line under a dinner. It leaves out what the title already says.
+const details = (m: Meal) => [m.name && cuisineOf(m), (m.name || m.cuisine) && HOW.find((h) => h.v === m.how)?.short].filter(Boolean).join(' · ');
 
 export default function Meals() {
   const { meals, meta, put, patch, del, say } = useStore();
@@ -18,7 +25,8 @@ export default function Meals() {
     const kept = m?.cuisine && m.cuisine !== cuisineOfDish(m.name) ? m.cuisine : '';
     const cuisine = cuisineOfDish(nm) || kept;
     if (m) patch('meals', m.id, { name: nm, cuisine }); else put('meals', { id: d, date: d, name: nm }, `planned ${nm} for ${short(d)}`);
-    setOpen(null); setCustom('');
+    if (m?.how) setOpen(null); // otherwise stay open, so they can say cooked or takeout
+    setCustom('');
   };
 
   const cuisines = [...(meta.names.cuisines || [])].sort((a, b) => a.localeCompare(b));
@@ -29,7 +37,14 @@ export default function Meals() {
   const tapCuisine = (d: string, c: string) => {
     const m = mealOn(d);
     if (!m || !same(cuisineOf(m), c)) setCuisine(d, c, `planned ${c} for ${short(d)}`);
-    else if (m.name) patch('meals', m.id, { cuisine: '' });
+    else if (m.name || m.how) patch('meals', m.id, { cuisine: '' });
+    else del('meals', m.id);
+  };
+  const tapHow = (d: string, how: MealHow) => {
+    const m = mealOn(d);
+    if (!m) put('meals', { id: d, date: d, name: '', how });
+    else if (m.how !== how) patch('meals', m.id, { how });
+    else if (m.name || m.cuisine) patch('meals', m.id, { how: '' });
     else del('meals', m.id);
   };
   const beside = (d: string) => [cuisineOf(mealOn(addDays(d, -1))), cuisineOf(mealOn(addDays(d, 1)))];
@@ -76,7 +91,7 @@ export default function Meals() {
                   <span className="daylbl">{DOW[i]}</span>
                   <span className="grow col">
                     <span className={m ? '' : 'muted-ink'}>{mealTitle(m) || 'Choose a dinner'}</span>
-                    {m?.name && cuisineOf(m) && <span className="small muted-ink">{cuisineOf(m)}</span>}
+                    {m && details(m) && <span className="small muted-ink">{details(m)}</span>}
                   </span>
                 </button>
                 {cuisines.length > 0 && canRoll(d) && <button className="dice" aria-label={`Random cuisine for ${short(d)}`} onClick={() => roll(d)}><Dice /></button>}
@@ -91,6 +106,8 @@ export default function Meals() {
                     <button className="primary sm" onClick={() => custom.trim() && pick(d, custom.trim())}>Set</button>
                     {m && <button className="link" onClick={() => { del('meals', m.id); setOpen(null); }}>Clear</button>}
                   </div>
+                  <h4 className="caps full">Cooked or takeout?</h4>
+                  {HOW.map((h) => <button key={h.v} className="chip" aria-pressed={m?.how === h.v} onClick={() => tapHow(d, h.v)}>{h.label}</button>)}
                 </div>
               )}
             </div>
