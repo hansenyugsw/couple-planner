@@ -158,3 +158,6 @@ button.mini { border: none; background: none; min-height: 36px; }
 .editev .primary { white-space: nowrap; padding: 10px 12px; }
 .steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; }
 .code-line { display: block; font-family: ui-monospace, Menlo, monospace; font-size: 13px; background: var(--bg); border-radius: 8px; padding: 8px; margin-top: 4px; }
+.filebtn { display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; }
+.filebtn.busy { opacity: 0.45; }
+.filebtn:focus-within { outline: 2px solid var(--accent-dark); outline-offset: 2px; }

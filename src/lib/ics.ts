@@ -26,12 +26,12 @@ const vevents = (ics: string) => {
   return { root, list: root.getAllSubcomponents('vevent') };
 };
 const dayOf = (t: ICAL.Time) => `${t.year}-${pad(t.month)}-${pad(t.day)}`;
-const startOf = (t: ICAL.Time) => {
+export const startOf = (t: ICAL.Time) => {
   if (t.isDate) return { date: dayOf(t), time: '' };
   const d = t.toJSDate(); return { date: iso(d), time: `${pad(d.getHours())}:${pad(d.getMinutes())}` };
 };
 // Last day an event touches. Ends are exclusive, so one that ends at midnight stops the day before.
-const lastDay = (start: ICAL.Time, end: ICAL.Time) => {
+export const lastDay = (start: ICAL.Time, end: ICAL.Time) => {
   const first = startOf(start).date;
   if (end.isDate) { const d = addDays(dayOf(end), -1); return d < first ? first : d; }
   const d = iso(new Date(end.toJSDate().getTime() - 1)); return d < first ? first : d;

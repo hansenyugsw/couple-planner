@@ -1,8 +1,10 @@
 // Reads the events copied by the iPhone shortcut, one per line: "start; end; title".
+// Also holds the ids that keep an event from being brought in twice, by shortcut or by calendar file.
 import { addDays, iso, MONTHS, pad } from './dates';
-import type { CalEvent, Person } from './types';
+import { occurrences, type Rule } from './repeat';
+import type { CalEvent, EventRepeat, Person } from './types';
 
-export interface Pasted { id: string; title: string; date: string; time: string }
+export interface Pasted extends Rule { id: string; title: string; date: string; time: string }
 interface Moment { date: string; time: string }
 
 const MAX_SPAN = 60; // days added for one very long event
@@ -45,6 +47,23 @@ const hash = (s: string) => {
 const PREFIX = 'ap-';
 export const isImported = (e: Pick<CalEvent, 'id'>) => e.id.startsWith(PREFIX);
 
+const tail = (time: string, title: string) => `${time.replace(':', '')}-${hash(title)}`;
+export const datedId = (me: Person, date: string, time: string, title: string) => `${PREFIX}${me}-${date}-${tail(time, title)}`;
+// A repeating event's id also holds its rule, so its separate dates are still recognised after it was changed or deleted here.
+export const seriesId = (me: Person, date: string, time: string, title: string, r: Rule) =>
+  `${PREFIX}${me}-r~${date}~${tail(time, title)}~${r.repeat}~${r.every || 1}~${r.until || ''}`;
+
+/** The ids of every separate date the stored repeating events stand for, between two days. */
+export function seriesDates(ids: Iterable<string>, from: string, to: string): Set<string> {
+  const out = new Set<string>();
+  for (const id of ids) {
+    const m = id.match(/^(ap-[ab]-)r~([\d-]+)~([^~]*)~(\w+)~(\d+)~([\d-]*)$/); if (!m) continue;
+    const e: CalEvent = { id, title: '', time: '', owner: 'both', date: m[2], repeat: m[4] as EventRepeat, every: Number(m[5]), until: m[6] || null };
+    for (const o of occurrences([e], from, to)) out.add(`${m[1]}${o.date}-${m[3]}`);
+  }
+  return out;
+}
+
 export function readPaste(text: string, me: Person): { events: Pasted[]; bad: string[] } {
   const events = new Map<string, Pasted>(); const bad: string[] = [];
   for (const line of text.split(/\r?\n/)) {
@@ -59,7 +78,7 @@ export function readPaste(text: string, me: Person): { events: Pasted[]; bad: st
     const last = end.time === '00:00' && end.date > start.date ? addDays(end.date, -1) : end.date;
     for (let d = start.date, n = 0; n === 0 || (d <= last && n < MAX_SPAN); d = addDays(d, 1), n++) {
       const time = n === 0 && !allDay ? start.time : '';
-      const id = `${PREFIX}${me}-${d}-${time.replace(':', '')}-${hash(title)}`;
+      const id = datedId(me, d, time, title);
       events.set(id, { id, title, date: d, time });
     }
   }
