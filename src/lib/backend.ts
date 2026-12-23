@@ -15,6 +15,8 @@ export interface Backend {
   remove(col: ColName, id: string): Promise<void>;
   subscribeMeta(cb: (m: Meta) => void): () => void;
   setMeta(m: Meta): Promise<void>;
+  addStore(s: string): Promise<void>;
+  removeStore(s: string): Promise<void>;
   token(): Promise<string>; // proves to the calendar helper who is asking
 }
 
@@ -46,6 +48,12 @@ class LocalBackend implements Backend {
   async remove(col: ColName, id: string) { const all = this.read(col) || {}; delete all[id]; this.write(col, all); }
   subscribeMeta(cb: (m: Meta) => void) { return this.on('meta', () => cb(this.read('meta') || { names: { a: 'Me', b: 'Partner' } })); }
   async setMeta(m: Meta) { this.write('meta', m); }
+  private editStores(change: (list: string[]) => string[]) {
+    const m: Meta = this.read('meta') || { names: { a: 'Me', b: 'Partner' } };
+    this.write('meta', { ...m, names: { ...m.names, stores: change(m.names.stores || []) } });
+  }
+  async addStore(s: string) { this.editStores((l) => (l.includes(s) ? l : [...l, s])); }
+  async removeStore(s: string) { this.editStores((l) => l.filter((x) => x !== s)); }
   async token() { return ''; }
 }
 
@@ -87,6 +95,9 @@ class CloudBackend implements Backend {
     });
   }
   async setMeta(m: Meta) { void this.f.fs.updateDoc(this.f.fs.doc(this.f.db, 'households', this.household), { names: m.names }); }
+  // One store at a time, so both phones can add stores while offline without overwriting each other.
+  async addStore(s: string) { void this.f.fs.updateDoc(this.f.fs.doc(this.f.db, 'households', this.household), { 'names.stores': this.f.fs.arrayUnion(s) }); }
+  async removeStore(s: string) { void this.f.fs.updateDoc(this.f.fs.doc(this.f.db, 'households', this.household), { 'names.stores': this.f.fs.arrayRemove(s) }); }
   async token() { return this.f.user().getIdToken(); }
 }
 
