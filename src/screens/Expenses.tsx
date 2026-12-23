@@ -86,7 +86,7 @@ export default function Expenses() {
             <div className="col right">
               <span className="strong">{money(x.amount)}</span>
               <button className="tag" aria-label="Switch shared or personal" onClick={() => patch('expenses', x.id, { shared: !x.shared })}
-                style={x.shared ? { background: '#ECE9F7', color: '#4B3E99' } : { background: '#E5E5EA', color: '#3A3A3C' }}>{x.shared ? 'Shared' : 'Personal'}</button>
+                style={x.shared ? { background: 'var(--violet-soft)', color: 'var(--violet)' } : { background: 'var(--gray-soft)', color: 'var(--ink2)' }}>{x.shared ? 'Shared' : 'Personal'}</button>
             </div>
             <DeleteBtn label={`Delete ${x.what}`} onClick={() => del('expenses', x.id)} />
           </div>

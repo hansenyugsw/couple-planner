@@ -122,7 +122,7 @@ export default function Calendar() {
   const dayBtn = (d: string) => {
     const sel = d === day; const has = visible.filter((e) => e.date === d);
     const owners = (['a', 'b', 'both'] as Owner[]).filter((o) => has.some((e) => e.owner === o));
-    return { sel, owners, style: { background: sel ? '#0E7C66' : 'transparent', color: sel ? '#fff' : d === t ? '#0E7C66' : '#1C1C1E' } };
+    return { sel, owners, style: { background: sel ? 'var(--fill)' : 'transparent', color: sel ? '#fff' : d === t ? 'var(--accent)' : 'var(--ink)' } };
   };
 
   return (

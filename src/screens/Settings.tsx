@@ -4,13 +4,15 @@ import { saveSession } from '../lib/backend';
 import { hasCloud } from '../lib/config';
 import { forgetApple, helperUrl } from '../lib/apple';
 import { isImported } from '../lib/paste';
-import { Card, Field } from '../components/ui';
+import { loadTheme, saveTheme, type Theme } from '../lib/theme';
+import { Card, Field, Segmented } from '../components/ui';
 
 export default function Settings() {
   const { meta, backend, session, me, name, say } = useStore();
   const [a, setA] = useState(meta.names.a);
   const [b, setB] = useState(meta.names.b);
   const [pet, setPet] = useState(meta.names.pet || '');
+  const [theme, setTheme] = useState(loadTheme);
   const code = backend.household;
 
   const share = async () => {
@@ -34,6 +36,13 @@ export default function Settings() {
         <Field label="Pet" value={pet} onChange={(e) => setPet(e.target.value)} placeholder="Pet (optional)" />
         <p className="hint">Add a pet's name to give it to-dos. On this phone you are {name(me)}.</p>
         <button className="primary" onClick={saveNames}>Save names</button>
+      </Card>
+
+      <Card>
+        <h3>Appearance</h3>
+        <Segmented<Theme> label="Appearance" value={theme} onChange={(t) => { setTheme(t); saveTheme(t); }}
+          options={[{ v: 'auto', label: 'Match iPhone' }, { v: 'light', label: 'Light' }, { v: 'dark', label: 'Dark' }]} />
+        <p className="hint">Only changes this phone.</p>
       </Card>
 
       {backend.mode === 'cloud' ? (

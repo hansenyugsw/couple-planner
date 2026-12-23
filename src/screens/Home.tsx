@@ -20,9 +20,9 @@ export default function Home({ go }: { go: Go }) {
   const tonight = mealTitle(meals.find((m) => m.date === t));
 
   const tiles = [
-    { label: 'Tonight', value: tonight || 'Plan dinner', mark: 'M', tint: '#E3F2EE', ink: '#0A5C4C', sub: 'meals' },
-    { label: 'Spent this month', value: money(monthTotal(expenses)), mark: '$', tint: '#FFF4D6', ink: '#7A5600', sub: 'expenses' },
-    { label: 'Notes', value: `${notes.length} shared`, mark: 'N', tint: '#ECE9F7', ink: '#4B3E99', sub: 'notes' }
+    { label: 'Tonight', value: tonight || 'Plan dinner', mark: 'M', tint: 'var(--accent-soft)', ink: 'var(--accent-dark)', sub: 'meals' },
+    { label: 'Spent this month', value: money(monthTotal(expenses)), mark: '$', tint: 'var(--amber-soft)', ink: 'var(--amber)', sub: 'expenses' },
+    { label: 'Notes', value: `${notes.length} shared`, mark: 'N', tint: 'var(--violet-soft)', ink: 'var(--violet)', sub: 'notes' }
   ];
 
   return (
@@ -46,13 +46,13 @@ export default function Home({ go }: { go: Go }) {
           <span className="small" style={{ color: COLORS[me].ink }}>{name(me)}: {openFor(me)}</span>
           <span className="small" style={{ color: COLORS[partner].ink }}>{name(partner)}: {openFor(partner)}</span>
           {meta.names.pet && <span className="small" style={{ color: COLORS.pet.ink }}>{name('pet')}: {openFor('pet')}</span>}
-          {dueToday > 0 && <span className="small" style={{ color: '#C4260B' }}>{dueToday} due today</span>}
+          {dueToday > 0 && <span className="small" style={{ color: 'var(--danger)' }}>{dueToday} due today</span>}
         </button>
         <button className="card tile" onClick={() => go('shop')}>
           <span className="small muted-ink strong">Shopping list</span>
           <span className="big">{shop.filter((x) => !x.done).length}</span>
           <span className="small muted-ink">items to buy</span>
-          <span className="small" style={{ color: '#0E7C66' }}>Open list</span>
+          <span className="small" style={{ color: 'var(--accent)' }}>Open list</span>
         </button>
       </section>
 

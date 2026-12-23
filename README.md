@@ -46,6 +46,10 @@ Pushing to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`
 Type a pet's name in **More → Sharing and settings → Your names**. It then shows on both phones as a choice for who a to-do
 is for, and as a filter. It is only used for to-dos.
 
+## Dark mode
+**More → Sharing and settings → Appearance**: Match iPhone, Light or Dark. It is saved on each phone separately.
+Colors for both looks are at the top of `src/styles.css`.
+
 ## Repeating events
 An event can repeat every day, week, 2 weeks, month or year, with or without a last day. It is saved once, with its rule.
 Changing or deleting one asks whether you mean only that day, or that day and every later one.
