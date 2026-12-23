@@ -9,12 +9,12 @@
   --danger: #C4260B; --danger-fill: #C4260B;
   --amber: #7A5600; --amber-soft: #FFF4D6; --violet: #4B3E99; --violet-soft: #ECE9F7; --blue: #1D4FB0; --blue-soft: #E3ECFB; --gray-soft: #E5E5EA;
   /* The colors people can pick, chosen as a set so that every pair stays apart, also with color blindness. Check that before
-     changing one. Plain: dots and filled tags. -fg: text on it. -ink: a name written on a card. */
-  --c-orange: #CC4400; --c-orange-fg: #FFFFFF; --c-orange-ink: #A84000;
-  --c-blue: #0050E0; --c-blue-fg: #FFFFFF; --c-blue-ink: #0050E0;
-  --c-aqua: #00CEF2; --c-aqua-fg: #1C1C1E; --c-aqua-ink: #006A80;
-  --c-yellow: #FFC400; --c-yellow-fg: #1C1C1E; --c-yellow-ink: #7A5600;
-  --c-black: #1A1A1A; --c-black-fg: #FFFFFF; --c-black-ink: #1A1A1A;
+     changing one. Plain: dots and stripes. -tag: name tags. -fg: text on a tag. -ink: a name written on a card. */
+  --c-orange: #CC4400; --c-orange-tag: #CC4400; --c-orange-fg: #FFFFFF; --c-orange-ink: #A84000;
+  --c-blue: #0050E0; --c-blue-tag: #0050E0; --c-blue-fg: #FFFFFF; --c-blue-ink: #0050E0;
+  --c-aqua: #00CEF2; --c-aqua-tag: #00CEF2; --c-aqua-fg: #1C1C1E; --c-aqua-ink: #006A80;
+  --c-yellow: #FFC400; --c-yellow-tag: #FFC400; --c-yellow-fg: #1C1C1E; --c-yellow-ink: #7A5600;
+  --c-black: #1A1A1A; --c-black-tag: #1A1A1A; --c-black-fg: #FFFFFF; --c-black-ink: #1A1A1A;
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; color: var(--ink); background: var(--bg);
   -webkit-text-size-adjust: 100%;
 }
@@ -28,11 +28,12 @@
   --sheet: #1C1C1E; --sheet-card: #2C2C2E;
   --danger: #FF8A75;
   --amber: #FFD479; --amber-soft: #3D3010; --violet: #C9BFFF; --violet-soft: #2E2850; --blue: #A3C4FF; --blue-soft: #1B2E52; --gray-soft: #3A3A3C;
-  --c-orange: #E85500; --c-orange-fg: #000000; --c-orange-ink: #FF9A5C;
-  --c-blue: #1F74FF; --c-blue-fg: #000000; --c-blue-ink: #7DB0FF;
-  --c-aqua: #00C8E8; --c-aqua-fg: #000000; --c-aqua-ink: #4CD8F0;
-  --c-yellow: #F5B800; --c-yellow-fg: #000000; --c-yellow-ink: #F5B800;
-  --c-black: #FFFFFF; --c-black-fg: #000000; --c-black-ink: #FFFFFF; /* black can't be seen on a dark card */
+  /* Softer than in light: bright fills are harsh on black, so tags are a dark tint with colored text. */
+  --c-orange: #D06A34; --c-orange-tag: #46281A; --c-orange-fg: #FFB48A; --c-orange-ink: #FFB48A;
+  --c-blue: #4678DC; --c-blue-tag: #1F3156; --c-blue-fg: #A9C6FF; --c-blue-ink: #A9C6FF;
+  --c-aqua: #3FB4CC; --c-aqua-tag: #12404A; --c-aqua-fg: #8FE0EE; --c-aqua-ink: #8FE0EE;
+  --c-yellow: #E3B93F; --c-yellow-tag: #453812; --c-yellow-fg: #F2D27A; --c-yellow-ink: #F2D27A;
+  --c-black: #E5E5EA; --c-black-tag: #55555A; --c-black-fg: #F2F2F7; --c-black-ink: #E5E5EA; /* black can't be seen on a dark card */
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); }
