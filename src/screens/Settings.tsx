@@ -3,6 +3,7 @@ import { useStore } from '../lib/store';
 import { saveSession } from '../lib/backend';
 import { hasCloud } from '../lib/config';
 import { forgetApple, helperUrl } from '../lib/apple';
+import { isImported } from '../lib/paste';
 import { Card, Field } from '../components/ui';
 
 export default function Settings() {
@@ -57,7 +58,8 @@ export default function Settings() {
 }
 
 function AppleCard() {
-  const { meta, backend, apple, plannerEvents, moveToApple, say } = useStore();
+  const { meta, backend, apple, plannerEvents: all, moveToApple, say } = useStore();
+  const plannerEvents = all.filter((e) => !isImported(e)); // imported ones came from Apple Calendar already
   const [url, setUrl] = useState('');
   const connect = () => {
     const u = helperUrl(url);

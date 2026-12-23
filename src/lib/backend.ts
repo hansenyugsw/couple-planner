@@ -1,4 +1,4 @@
-import type { ColName, Collections, Meta, Person } from './types';
+import type { CalEvent, ColName, Collections, Meta, Person } from './types';
 import { firebaseConfig, hasCloud } from './config';
 
 type Docs<K extends ColName> = Collections[K][];
@@ -12,6 +12,8 @@ export interface Backend {
   subscribe<K extends ColName>(col: K, cb: (docs: Docs<K>) => void): () => void;
   set<K extends ColName>(col: K, doc: Collections[K]): Promise<void>;
   update<K extends ColName>(col: K, id: string, patch: Partial<Collections[K]>): Promise<void>;
+  eventIds(): Promise<Set<string>>; // every stored event, hidden ones too; fails when offline and shared
+  addEvents(list: CalEvent[]): Promise<void>;
   remove(col: ColName, id: string): Promise<void>;
   subscribeMeta(cb: (m: Meta) => void): () => void;
   setMeta(m: Meta): Promise<void>;
@@ -45,6 +47,8 @@ class LocalBackend implements Backend {
   async update<K extends ColName>(col: K, id: string, patch: Partial<Collections[K]>) {
     const all = this.read(col) || {}; if (!all[id]) return; all[id] = { ...all[id], ...patch }; this.write(col, all);
   }
+  async eventIds() { return new Set(Object.keys(this.read('events') || {})); }
+  async addEvents(list: CalEvent[]) { const all = this.read('events') || {}; list.forEach((e) => { all[e.id] ??= e; }); this.write('events', all); }
   async remove(col: ColName, id: string) { const all = this.read(col) || {}; delete all[id]; this.write(col, all); }
   subscribeMeta(cb: (m: Meta) => void) { return this.on('meta', () => cb(this.read('meta') || { names: { a: 'Me', b: 'Partner' } })); }
   async setMeta(m: Meta) { this.write('meta', m); }
@@ -87,6 +91,16 @@ class CloudBackend implements Backend {
   async set<K extends ColName>(col: K, doc: Collections[K]) { void this.f.fs.setDoc(this.f.fs.doc(this.col(col), doc.id), doc); }
   async update<K extends ColName>(col: K, id: string, patch: Partial<Collections[K]>) {
     void this.f.fs.updateDoc(this.f.fs.doc(this.col(col), id), patch as Record<string, unknown>);
+  }
+  // Asks the server, because this phone's copy may be missing the partner's or its own older changes.
+  async eventIds() { return new Set((await this.f.fs.getDocsFromServer(this.col('events'))).docs.map((d) => d.id)); }
+  async addEvents(list: CalEvent[]) {
+    const known = await this.eventIds(); const fresh = list.filter((e) => !known.has(e.id));
+    for (let i = 0; i < fresh.length; i += 400) {
+      const batch = this.f.fs.writeBatch(this.f.db);
+      fresh.slice(i, i + 400).forEach((e) => batch.set(this.f.fs.doc(this.col('events'), e.id), e));
+      await batch.commit();
+    }
   }
   async remove(col: ColName, id: string) { void this.f.fs.deleteDoc(this.f.fs.doc(this.col(col), id)); }
   subscribeMeta(cb: (m: Meta) => void) {

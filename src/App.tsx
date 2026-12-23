@@ -10,6 +10,7 @@ import Shopping from './screens/Shopping';
 import Meals from './screens/Meals';
 import Expenses from './screens/Expenses';
 import Notes from './screens/Notes';
+import Import from './screens/Import';
 import Settings from './screens/Settings';
 import { Icon } from './components/icons';
 
@@ -46,6 +47,7 @@ const SUBS: Record<string, { title: string; mark: string; tint: string; ink: str
   meals: { title: 'Meal plan', mark: 'M', tint: '#E3F2EE', ink: '#0A5C4C', sub: 'Dinners for the week, ingredients to the list' },
   expenses: { title: 'Expenses', mark: '$', tint: '#FFF4D6', ink: '#7A5600', sub: 'What you spend, by category and person' },
   notes: { title: 'Shared notes', mark: 'N', tint: '#ECE9F7', ink: '#4B3E99', sub: 'Wi-Fi, gift ideas, important numbers' },
+  import: { title: 'Bring in Apple Calendar', mark: 'C', tint: '#E3ECFB', ink: '#1D4FB0', sub: 'Copy your upcoming events into the planner' },
   settings: { title: 'Sharing and settings', mark: 'i', tint: '#E5E5EA', ink: '#3A3A3C', sub: 'Names, invite your partner, syncing' }
 };
 
@@ -108,6 +110,7 @@ function Shell() {
         {sub === 'meals' && <Meals />}
         {sub === 'expenses' && <Expenses />}
         {sub === 'notes' && <Notes />}
+        {sub === 'import' && <Import />}
         {sub === 'settings' && <Settings />}
       </main>
 
