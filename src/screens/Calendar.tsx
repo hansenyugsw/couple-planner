@@ -136,7 +136,7 @@ export default function Calendar() {
               <button key={d} className="daycell" aria-label={longDay(d)} aria-pressed={b.sel} onClick={() => setDay(d)}>
                 <span className="small muted-ink">{DOW[i]}</span>
                 <span className="daynum" style={b.style}>{parse(d).getDate()}</span>
-                <span className="dots">{b.owners.map((o) => <i key={o} style={{ background: COLORS[o].dot }} />)}</span>
+                <span className="dots">{b.owners.map((o) => <i key={o} style={{ background: COLORS[o].bg }} />)}</span>
               </button>); })}
           </div>
           <button className="navbtn" aria-label="Next week" onClick={() => setDay(addDays(day, 7))}>›</button>
@@ -153,7 +153,7 @@ export default function Calendar() {
             {cells.map((d, i) => { if (!d) return <span key={i} />; const b = dayBtn(d); return (
               <button key={d} className="daycell month" aria-label={longDay(d)} aria-pressed={b.sel} onClick={() => setDay(d)}>
                 <span className="daynum sm" style={b.style}>{parse(d).getDate()}</span>
-                <span className="dots">{b.owners.map((o) => <i key={o} style={{ background: COLORS[o].dot }} />)}</span>
+                <span className="dots">{b.owners.map((o) => <i key={o} style={{ background: COLORS[o].bg }} />)}</span>
               </button>); })}
           </div>
         </Card>

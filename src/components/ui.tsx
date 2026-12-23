@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { COLORS, useStore } from '../lib/store';
-import type { Owner } from '../lib/types';
+import type { Owner, Who } from '../lib/types';
 
 export function Check({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) {
   return (
@@ -10,24 +10,24 @@ export function Check({ on, label, onClick }: { on: boolean; label: string; onCl
   );
 }
 
-export function OwnerTag({ owner, onClick, label, text }: { owner: Owner; onClick?: () => void; label?: string; text?: string }) {
-  const { name } = useStore(); const c = COLORS[owner];
+export function OwnerTag({ owner, onClick, label, text }: { owner?: Who; onClick?: () => void; label?: string; text?: string }) {
+  const { name } = useStore(); const c = owner ? COLORS[owner] : { bg: '#E5E5EA', fg: '#3A3A3C' };
   const style = { background: c.bg, color: c.fg };
   return onClick
-    ? <button className="tag" style={style} onClick={onClick} aria-label={label}>{text || name(owner)}</button>
-    : <span className="tag" style={style}>{text || name(owner)}</span>;
+    ? <button className="tag" style={style} onClick={onClick} aria-label={label}>{text || (owner && name(owner))}</button>
+    : <span className="tag" style={style}>{text || (owner && name(owner))}</span>;
 }
 
 export function Pills<T extends string>({ value, options, onChange, label }: {
-  value: T; options: { v: T; label: string; tone?: Owner }[]; onChange: (v: T) => void; label?: string;
+  value: T; options: { v: T; label: string; tone?: Who }[]; onChange: (v: T) => void; label?: string;
 }) {
   return (
     <div className="pills" role="group" aria-label={label}>
       {options.map((o) => {
-        const on = o.v === value; const c = o.tone ? COLORS[o.tone] : { bg: '#E3F2EE', fg: '#0A5C4C', dot: '#0E7C66' };
+        const on = o.v === value; const c = o.tone ? { ...COLORS[o.tone], line: COLORS[o.tone].bg } : { bg: '#E3F2EE', fg: '#0A5C4C', line: '#0E7C66' };
         return (
           <button key={o.v} className="pill" aria-pressed={on} onClick={() => onChange(o.v)}
-            style={on ? { background: c.bg, color: c.fg, borderColor: c.dot } : undefined}>{o.label}</button>
+            style={on ? { background: c.bg, color: c.fg, borderColor: c.line } : undefined}>{o.label}</button>
         );
       })}
     </div>

@@ -1,28 +1,35 @@
 import { useState } from 'react';
-import { useStore } from '../lib/store';
+import { todoWho, useStore } from '../lib/store';
 import { nextDue, relDue, short, today } from '../lib/dates';
-import type { Owner, Repeat, Todo } from '../lib/types';
-import { Card, Check, cycle, DeleteBtn, Field, OwnerPills, OwnerTag, Pills, Segmented } from '../components/ui';
+import type { Repeat, Todo, Who } from '../lib/types';
+import { Card, Check, DeleteBtn, Field, OwnerTag, Pills, Segmented } from '../components/ui';
 
 const REPEAT_LABEL: Record<Repeat, string> = { none: '', daily: 'repeats daily', weekly: 'repeats weekly', monthly: 'repeats monthly' };
 
 export default function Todos() {
-  const { todos, me, partner, name, put, patch, del, say } = useStore();
-  const [filter, setFilter] = useState<'all' | 'a' | 'b'>('all');
+  const { todos, me, partner, name, put, patch, del, say, meta } = useStore();
+  const pet = meta.names.pet;
+  const choices: Who[] = pet ? [me, partner, 'both', 'pet'] : [me, partner, 'both'];
+  const [picked, setFilter] = useState<'all' | Exclude<Who, 'both'>>('all');
+  const filter = picked === 'pet' && !pet ? 'all' : picked;
   const [title, setTitle] = useState('');
-  const [owner, setOwner] = useState<Owner>(me);
+  const [chosen, setWho] = useState<Who>(me);
+  const who = chosen === 'pet' && !pet ? me : chosen;
   const [repeat, setRepeat] = useState<Repeat>('none');
   const [due, setDue] = useState(today());
 
   const view = todos
-    .filter((t) => filter === 'all' || t.owner === filter || t.owner === 'both')
+    .filter((t) => filter === 'all' || todoWho(t, pet) === filter || (filter !== 'pet' && todoWho(t, pet) === 'both'))
     .sort((a, b) => Number(a.done) - Number(b.done) || (a.due || '9').localeCompare(b.due || '9'));
+
+  const saved = (w: Who) => (w === 'pet' ? { owner: 'both' as const, pet: true } : { owner: w, pet: false });
 
   const add = () => {
     if (!title.trim()) return;
-    put('todos', { title: title.trim(), owner, due, repeat, done: false }, owner === me ? undefined : `gave ${name(owner === 'both' ? 'both' : owner)} a to-do: ${title.trim()}`);
+    put('todos', { title: title.trim(), ...saved(who), due, repeat, done: false }, who === me ? undefined : `gave ${name(who)} a to-do: ${title.trim()}`);
     setTitle('');
-    if (owner !== me) say(`${owner === 'both' ? 'Shared' : 'Sent to ' + name(owner)}. It shows in their activity.`);
+    if (who === 'pet') say(`Added for ${name(who)}.`);
+    else if (who !== me) say(`${who === 'both' ? 'Shared' : 'Sent to ' + name(who)}. It shows in their activity.`);
   };
 
   const toggle = (t: Todo) => {
@@ -34,14 +41,14 @@ export default function Todos() {
   };
 
   const hand = (t: Todo) => {
-    const o = cycle(t.owner, me, partner);
-    patch('todos', t.id, { owner: o }, o === partner ? `handed ${name(partner)}: ${t.title}` : undefined);
+    const o = choices[(choices.indexOf(todoWho(t, pet)) + 1) % choices.length];
+    patch('todos', t.id, saved(o), o === partner ? `handed ${name(partner)}: ${t.title}` : undefined);
   };
 
   return (
     <>
       <Segmented label="Show to-dos for" value={filter} onChange={setFilter}
-        options={[{ v: 'all', label: 'Everyone' }, { v: me, label: name(me) }, { v: partner, label: name(partner) }]} />
+        options={[{ v: 'all', label: 'Everyone' }, { v: me, label: name(me) }, { v: partner, label: name(partner) }, ...(pet ? [{ v: 'pet' as const, label: pet }] : [])]} />
       <section className="card list">
         {view.map((t) => {
           const overdue = !t.done && t.due && t.due < today();
@@ -54,7 +61,7 @@ export default function Todos() {
                   {[t.done ? 'Done' : relDue(t.due), REPEAT_LABEL[t.repeat]].filter(Boolean).join(' · ')}
                 </span>
               </div>
-              <OwnerTag owner={t.owner} label="Change who does this" onClick={() => hand(t)} />
+              <OwnerTag owner={todoWho(t, pet)} label="Change who does this" onClick={() => hand(t)} />
               <DeleteBtn label={`Delete ${t.title}`} onClick={() => del('todos', t.id)} />
             </div>
           );
@@ -65,7 +72,7 @@ export default function Todos() {
 
       <Card>
         <Field label="New to-do" value={title} onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} placeholder="New to-do" />
-        <div className="row wrap"><span className="lbl">Who</span><OwnerPills value={owner} onChange={setOwner} /></div>
+        <div className="row wrap"><span className="lbl">Who</span><Pills value={who} onChange={setWho} label="Who" options={choices.map((v) => ({ v, label: name(v), tone: v }))} /></div>
         <div className="row wrap"><span className="lbl">Repeat</span>
           <Pills value={repeat} onChange={setRepeat} label="Repeat" options={[{ v: 'none', label: 'Once' }, { v: 'daily', label: 'Daily' }, { v: 'weekly', label: 'Weekly' }, { v: 'monthly', label: 'Monthly' }]} />
         </div>
