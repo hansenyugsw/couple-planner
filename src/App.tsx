@@ -41,10 +41,9 @@ export default function App() {
 const TABS = [
   { id: 'home', label: 'Home', title: 'Our week' }, { id: 'cal', label: 'Calendar', title: 'Calendar' },
   { id: 'todo', label: 'To-dos', title: 'To-dos' }, { id: 'shop', label: 'Shopping', title: 'Shopping' },
-  { id: 'more', label: 'More', title: 'More' }
+  { id: 'meals', label: 'Meals', title: 'Meal plan' }, { id: 'more', label: 'More', title: 'More' }
 ];
 const SUBS: Record<string, { title: string; mark: string; tint: string; ink: string; sub: string }> = {
-  meals: { title: 'Meal plan', mark: 'M', tint: 'var(--accent-soft)', ink: 'var(--accent-dark)', sub: 'Dinners for the week, or a random cuisine' },
   expenses: { title: 'Expenses', mark: '$', tint: 'var(--amber-soft)', ink: 'var(--amber)', sub: 'What you spend, by category and person' },
   notes: { title: 'Shared notes', mark: 'N', tint: 'var(--violet-soft)', ink: 'var(--violet)', sub: 'Wi-Fi, gift ideas, important numbers' },
   import: { title: 'Bring in Apple Calendar', mark: 'C', tint: 'var(--blue-soft)', ink: 'var(--blue)', sub: 'Copy your upcoming events into the planner' },
@@ -96,6 +95,7 @@ function Shell() {
         {tab === 'cal' && <Calendar />}
         {tab === 'todo' && <Todos />}
         {tab === 'shop' && <Shopping />}
+        {tab === 'meals' && <Meals />}
         {tab === 'more' && !sub && (
           <section className="card list">
             {Object.entries(SUBS).map(([k, v]) => (
@@ -107,7 +107,6 @@ function Shell() {
             ))}
           </section>
         )}
-        {sub === 'meals' && <Meals />}
         {sub === 'expenses' && <Expenses />}
         {sub === 'notes' && <Notes />}
         {sub === 'import' && <Import />}

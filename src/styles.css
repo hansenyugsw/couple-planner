@@ -167,8 +167,9 @@ textarea.field { resize: none; }
 .offline { font-size: 12px; font-weight: 600; color: var(--amber); background: var(--amber-soft); border-radius: 10px; padding: 4px 8px; }
 
 .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--bar-bottom); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  border-top: 1px solid var(--edge); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.tab { border: none; background: none; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 0; min-height: 48px; color: var(--muted); font-size: 11px; font-weight: 600; }
+  border-top: 1px solid var(--edge); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.tab { border: none; background: none; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 0; min-height: 48px; color: var(--muted); font-size: 11px; font-weight: 600; white-space: nowrap; }
+@media (max-width: 359px) { .tab { font-size: 10px; } }
 .tab[aria-current='page'] { color: var(--accent); }
 
 .toast { position: fixed; left: 16px; right: 16px; max-width: 528px; margin: 0 auto; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 7; background: var(--toast); color: #fff; border-radius: 14px; padding: 12px 16px; font-size: 14px; font-weight: 500; box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
