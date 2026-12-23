@@ -12,14 +12,10 @@ export type Fields = AppleFields & Pick<CalEvent, 'repeat' | 'every' | 'until'>;
 // For a repeating event: only the day tapped, or that day and every one after it.
 export type Scope = 'one' | 'later';
 
-// Picked to differ in lightness as well as hue, so they stay apart in small dots and with color blindness.
-// bg: dots and filled tags. fg: text on bg. ink: a name written on white.
-export const COLORS = {
-  a: { bg: '#1570EF', fg: '#FFFFFF', ink: '#1558C0' },
-  b: { bg: '#E87500', fg: '#1C1C1E', ink: '#A4440C' },
-  both: { bg: '#4A1170', fg: '#FFFFFF', ink: '#4A1170' },
-  pet: { bg: '#8FD9BE', fg: '#1C1C1E', ink: '#0A5C4C' }
-};
+// The colors themselves are in styles.css, once for light and once for dark.
+// bg: dots and filled tags. fg: text on bg. ink: a name written on a card.
+const color = (who: Who) => ({ bg: `var(--${who})`, fg: `var(--${who}-fg)`, ink: `var(--${who}-ink)` });
+export const COLORS = { a: color('a'), b: color('b'), both: color('both'), pet: color('pet') };
 
 // Who a to-do is for. Once the pet's name is removed, its to-dos belong to both people.
 export const todoWho = (t: Todo, pet?: string): Who => (pet && t.pet && t.owner === 'both' ? 'pet' : t.owner);

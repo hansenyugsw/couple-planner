@@ -57,7 +57,7 @@ export default function Todos() {
               <Check on={t.done} label={(t.done ? 'Mark not done: ' : 'Mark done: ') + t.title} onClick={() => toggle(t)} />
               <div className="grow col">
                 <span className={t.done ? 'struck' : ''}>{t.title}</span>
-                <span className="small" style={{ color: overdue || (!t.done && t.due === today()) ? '#C4260B' : '#6C6C70' }}>
+                <span className="small" style={{ color: overdue || (!t.done && t.due === today()) ? 'var(--danger)' : 'var(--muted)' }}>
                   {[t.done ? 'Done' : relDue(t.due), REPEAT_LABEL[t.repeat]].filter(Boolean).join(' · ')}
                 </span>
               </div>
