@@ -3,21 +3,9 @@ import { useStore } from '../lib/store';
 import { addDays, DOW, short, today, weekStart } from '../lib/dates';
 import { cuisineOf, cuisineOfDish, mealTitle, randomCuisine, same } from '../lib/cuisines';
 import { Card, Field } from '../components/ui';
-import { useAddShop } from './Shopping';
-
-export const RECIPES: Record<string, string[]> = {
-  'Chicken stir-fry': ['Chicken thighs', 'Broccoli', 'Soy sauce', 'Rice'],
-  'Pasta primavera': ['Pasta', 'Zucchini', 'Cherry tomatoes', 'Parmesan'],
-  'Tacos': ['Tortillas', 'Ground beef', 'Salsa', 'Avocados'],
-  'Salmon and rice': ['Salmon', 'Rice', 'Green beans', 'Lemons'],
-  'Homemade pizza': ['Pizza dough', 'Mozzarella', 'Tomato sauce', 'Basil'],
-  'Chili': ['Ground beef', 'Kidney beans', 'Canned tomatoes', 'Onions'],
-  'Leftovers': [], 'Eating out': []
-};
 
 export default function Meals() {
   const { meals, meta, put, patch, del, say } = useStore();
-  const addShop = useAddShop();
   const [start, setStart] = useState(weekStart(today()));
   const [open, setOpen] = useState<string | null>(null);
   const [custom, setCustom] = useState('');
@@ -26,7 +14,7 @@ export default function Meals() {
 
   const pick = (d: string, nm: string) => {
     const m = mealOn(d);
-    // A dish typed on a Thai night stays Thai; a suggested dish brings its own cuisine.
+    // A dish typed on a Thai night stays Thai, unless its cuisine is known.
     const kept = m?.cuisine && m.cuisine !== cuisineOfDish(m.name) ? m.cuisine : '';
     const cuisine = cuisineOfDish(nm) || kept;
     if (m) patch('meals', m.id, { name: nm, cuisine }); else put('meals', { id: d, date: d, name: nm }, `planned ${nm} for ${short(d)}`);
@@ -64,12 +52,6 @@ export default function Meals() {
     say(n === empty.length ? `Picked ${n} ${n === 1 ? 'cuisine' : 'cuisines'}.` : `Picked ${n} of ${empty.length}. Add more cuisines to fill the rest.`);
   };
 
-  const needed = Array.from(new Set(days.flatMap((d) => RECIPES[mealOn(d)?.name || ''] || [])));
-  const toList = () => {
-    let n = 0; needed.forEach((i) => { if (addShop(i, 'Grocery', true)) n++; });
-    say(n ? `Added ${n} ingredients to Shopping.` : 'Everything is already on the list.');
-  };
-
   return (
     <>
       <CuisineEditor cuisines={cuisines} />
@@ -104,9 +86,8 @@ export default function Meals() {
                   {cuisines.length > 0 && <h4 className="caps full">Cuisine</h4>}
                   {cuisines.map((c) => <button key={c} className="chip" aria-pressed={same(cuisineOf(m), c)} onClick={() => tapCuisine(d, c)}>{c}</button>)}
                   {cuisines.length > 0 && <h4 className="caps full">Dinner</h4>}
-                  {Object.keys(RECIPES).map((r) => <button key={r} className="chip" aria-pressed={m?.name === r} onClick={() => pick(d, r)}>{r}</button>)}
                   <div className="row full">
-                    <label className="fieldwrap"><span className="sr">Something else</span><input className="field sm" value={custom} onChange={(e) => setCustom(e.target.value)} placeholder="Something else" /></label>
+                    <label className="fieldwrap"><span className="sr">Type a dinner</span><input className="field sm" value={custom} onChange={(e) => setCustom(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && custom.trim() && pick(d, custom.trim())} placeholder="Type a dinner" /></label>
                     <button className="primary sm" onClick={() => custom.trim() && pick(d, custom.trim())}>Set</button>
                     {m && <button className="link" onClick={() => { del('meals', m.id); setOpen(null); }}>Clear</button>}
                   </div>
@@ -116,8 +97,6 @@ export default function Meals() {
           );
         })}
       </section>
-      <button className="primary" onClick={toList} disabled={!needed.length}>Add {needed.length} ingredients to Shopping</button>
-      <p className="hint">Ingredients come from the dishes in the list above. Dinners you type yourself don't add any.</p>
     </>
   );
 }

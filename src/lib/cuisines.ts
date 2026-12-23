@@ -1,6 +1,6 @@
 import type { Meal } from './types';
 
-// What the suggested dinners count as, so a random cuisine doesn't land next to the same thing.
+// What a few common dinners count as, so a random cuisine doesn't land next to the same thing.
 const OF_DISH: Record<string, string> = {
   'Chicken stir-fry': 'Chinese', 'Pasta primavera': 'Italian', 'Tacos': 'Mexican', 'Homemade pizza': 'Italian', 'Chili': 'American'
 };
