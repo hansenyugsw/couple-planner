@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useStore } from '../lib/store';
 import { fmtTime, short } from '../lib/dates';
+import { occurrences } from '../lib/repeat';
 import { readPaste, type Pasted } from '../lib/paste';
 import type { Owner } from '../lib/types';
 import { Card, Check, OwnerPills } from '../components/ui';
@@ -28,7 +29,9 @@ export default function Import() {
     setBusy(true);
     try {
       const ids = await backend.eventIds();
-      const here = new Set(events.map((e) => `${e.date}|${e.time}|${e.title.trim().toLowerCase()}`));
+      // Every day of a repeating event counts, so its copies from Apple Calendar start unticked.
+      const days = list.map((e) => e.date).sort();
+      const here = new Set(occurrences(events, days[0], days[days.length - 1]).map((e) => `${e.date}|${e.time}|${e.title.trim().toLowerCase()}`));
       const groups = new Map<string, Group>(); let known = 0;
       for (const e of list) {
         if (ids.has(e.id)) { known++; continue; }

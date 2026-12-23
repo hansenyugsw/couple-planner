@@ -1,5 +1,6 @@
 import { useStore, COLORS } from '../lib/store';
 import { addDays, DOW, dow, fmtTime, today } from '../lib/dates';
+import { byTime, occurrences } from '../lib/repeat';
 import { Card, OwnerTag } from '../components/ui';
 import { money, monthTotal } from './Expenses';
 
@@ -8,9 +9,9 @@ export type Go = (tab: string, sub?: string) => void;
 export default function Home({ go }: { go: Go }) {
   const { events, todos, shop, meals, expenses, notes, me, partner, name } = useStore();
   const t = today();
-  const todays = events.filter((e) => e.date === t).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+  const todays = occurrences(events, t, t).sort(byTime);
   const end = addDays(t, 7);
-  const upNext = events.filter((e) => e.date > t && e.date <= end).sort((a, b) => a.date.localeCompare(b.date) || (a.time || '').localeCompare(b.time || '')).slice(0, 5);
+  const upNext = occurrences(events, addDays(t, 1), end).sort(byTime).slice(0, 5);
   const open = todos.filter((x) => !x.done);
   const dueToday = open.filter((x) => x.due && x.due <= t).length;
   const tonight = meals.find((m) => m.date === t)?.name;
@@ -54,7 +55,7 @@ export default function Home({ go }: { go: Go }) {
       <Card>
         <h2>Up next this week</h2>
         {upNext.map((e) => (
-          <div key={e.id} className="row upnext">
+          <div key={e.id + e.date} className="row upnext">
             <span className="daylbl">{DOW[dow(e.date)]}</span>
             <i className="dot" style={{ background: COLORS[e.owner].dot }} />
             <span className="grow">{e.title}</span>

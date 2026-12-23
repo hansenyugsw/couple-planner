@@ -59,7 +59,8 @@ export default function Settings() {
 
 function AppleCard() {
   const { meta, backend, apple, plannerEvents: all, moveToApple, say } = useStore();
-  const plannerEvents = all.filter((e) => !isImported(e)); // imported ones came from Apple Calendar already
+  // Repeating events stay in the planner, and imported ones came from Apple Calendar already.
+  const plannerEvents = all.filter((e) => !e.repeat && !isImported(e));
   const [url, setUrl] = useState('');
   const connect = () => {
     const u = helperUrl(url);

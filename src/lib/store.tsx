@@ -2,9 +2,15 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import type { Backend, Session } from './backend';
 import { newId } from './backend';
 import { useApple, type AppleState } from './apple';
-import type { Fields } from './ics';
+import type { Fields as AppleFields } from './ics';
+import { addDays } from './dates';
+import { shiftSkips } from './repeat';
 import { isImported } from './paste';
 import type { Activity, CalEvent, Collections, ColName, Expense, Meal, Meta, Note, Owner, Person, ShopItem, Todo } from './types';
+
+export type Fields = AppleFields & Pick<CalEvent, 'repeat' | 'every' | 'until'>;
+// For a repeating event: only the day tapped, or that day and every one after it.
+export type Scope = 'one' | 'later';
 
 export const COLORS = {
   a: { bg: '#E3ECFB', fg: '#1D4FB0', dot: '#2F6FDE' },
@@ -24,8 +30,9 @@ interface Store extends Data {
   // events holds both kinds; plannerEvents only those not in Apple Calendar.
   plannerEvents: CalEvent[]; apple: AppleState & { refresh: () => void; discard: () => void; look: (day: string) => void };
   addEvent: (f: Fields, log?: string) => void;
-  editEvent: (e: CalEvent, f: Fields, log?: string) => void;
-  removeEvent: (e: CalEvent, log?: string) => void;
+  // e is the row that was tapped, so for a repeating event its date is that day, not the first one.
+  editEvent: (e: CalEvent, f: Fields, log?: string, scope?: Scope) => void;
+  removeEvent: (e: CalEvent, log?: string, scope?: Scope) => void;
   importEvents: (list: CalEvent[]) => Promise<void>;
   moveToApple: (list: CalEvent[]) => void;
   toast: string; say: (msg: string) => void;
@@ -65,20 +72,46 @@ export function StoreProvider({ backend, session, children }: { backend: Backend
       // keep the feed short
       data.activity.slice().sort((x, y) => y.at - x.at).slice(40).forEach((old) => void backend.remove('activity', old.id));
     };
+    const withRule = (f: Fields) => ({ ...f, repeat: f.repeat || null, every: (f.repeat && f.every) || null, until: (f.repeat && f.until) || null });
+    const create = (f: Fields, skip: string[] = []) => {
+      const { repeat, every, until, ...basics } = withRule(f);
+      const rule = repeat ? { repeat, every: every || 1, ...(until && { until }), ...(skip.length && { skip }) } : {};
+      void backend.set('events', { ...basics, ...rule, id: newId() });
+    };
     const shown = data.events.filter((e) => !e.gone);
     return {
       ...data, events: apple.on ? [...shown, ...apple.events] : shown, plannerEvents: shown,
       apple: { ...apple, refresh: () => void sync?.sync(), discard: () => void sync?.discard(), look: (d) => sync?.look(d) },
-      addEvent: (f, l) => { if (sync) void sync.add(f); else void backend.set('events', { ...f, id: newId() }); log(l); },
-      editEvent: (e, f, l) => { if (e.apple) void sync?.edit(e, f); else void backend.update('events', e.id, f); log(l); },
-      removeEvent: (e, l) => {
+      addEvent: (f, l) => { if (sync && !f.repeat) void sync.add(f); else create(f); log(l); },
+      editEvent: (e, f, l, scope = 'later') => {
+        const all = data.events.find((x) => x.id === e.id);
+        if (e.apple) void sync?.edit(e, f);
+        else if (!all?.repeat) void backend.update('events', e.id, withRule(f));
+        else if (scope === 'one') {
+          void backend.update('events', e.id, { skip: [...(all.skip || []), e.date] });
+          create({ ...f, repeat: null });
+        } else {
+          const skip = shiftSkips(all.skip, e.date, f.date);
+          if (e.date === all.date) void backend.update('events', e.id, { ...withRule(f), skip });
+          else { // the days before stay as they were
+            void backend.update('events', e.id, { until: addDays(e.date, -1) });
+            create(f, skip);
+          }
+        }
+        log(l);
+      },
+      removeEvent: (e, l, scope = 'later') => {
+        const all = data.events.find((x) => x.id === e.id);
         if (e.apple) void sync?.remove(e);
-        else if (isImported(e)) void backend.update('events', e.id, { gone: true, title: '' });
-        else void backend.remove('events', e.id);
+        else if (!all?.repeat || (scope === 'later' && e.date === all.date)) {
+          if (isImported(e)) void backend.update('events', e.id, { gone: true, title: '' });
+          else void backend.remove('events', e.id);
+        } else void backend.update('events', e.id, scope === 'one' ? { skip: [...(all.skip || []), e.date] } : { until: addDays(e.date, -1) });
         log(l);
       },
       importEvents: async (list) => { await backend.addEvents(list); log(`brought in ${list.length} ${list.length === 1 ? 'event' : 'events'} from Apple Calendar`); },
-      moveToApple: (list) => list.forEach((e) => void sync?.add({ title: e.title, date: e.date, time: e.time, owner: e.owner }, e.id)),
+      // Repeating events stay in the planner; the Apple Calendar helper can't change those.
+      moveToApple: (list) => list.filter((e) => !e.repeat).forEach((e) => void sync?.add({ title: e.title, date: e.date, time: e.time, owner: e.owner }, e.id)),
       backend, session, meta, me, partner, name, toast, say: setToast,
       put: (col, doc, l) => { void backend.set(col, { ...doc, id: doc.id || newId() } as never); log(l); },
       patch: (col, id, p, l) => { void backend.update(col, id, p); log(l); },
