@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { loadSession, openBackend, saveSession, type Backend, type Session } from './lib/backend';
-import { StoreProvider, useStore } from './lib/store';
+import { COLORS, StoreProvider, useStore } from './lib/store';
 import { longDay, today } from './lib/dates';
 import Setup from './screens/Setup';
 import Home from './screens/Home';
@@ -87,7 +87,7 @@ function Shell() {
               <Icon name="bell" />{unread > 0 && <span className="badge">{unread}</span>}
             </button>
           )}
-          <span className="avatar" style={{ background: me === 'a' ? '#2F6FDE' : '#C2530F' }} aria-label={`You are ${name(me)}`}>{name(me).charAt(0).toUpperCase()}</span>
+          <span className="avatar" style={{ background: COLORS[me].bg, color: COLORS[me].fg }} aria-label={`You are ${name(me)}`}>{name(me).charAt(0).toUpperCase()}</span>
         </div>
       </header>
 

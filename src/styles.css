@@ -56,8 +56,8 @@ main { padding: 6px 16px 24px; display: flex; flex-direction: column; gap: 14px;
 .lbl { font-size: 13px; color: var(--muted); min-width: 52px; white-space: nowrap; }
 .time { width: 64px; font-size: 13px; font-weight: 600; color: var(--muted); flex: none; }
 .daylbl { width: 38px; font-size: 13px; font-weight: 600; color: var(--muted); flex: none; }
-.stripe { width: 4px; align-self: stretch; border-radius: 2px; flex: none; }
-.dot { width: 8px; height: 8px; border-radius: 4px; flex: none; }
+.stripe { width: 5px; align-self: stretch; border-radius: 2px; flex: none; }
+.dot { width: 10px; height: 10px; border-radius: 5px; flex: none; }
 .upnext { padding: 5px 0; gap: 12px; }
 .notebody { white-space: pre-line; font-size: 15px; color: var(--ink2); }
 .code { font-family: ui-monospace, Menlo, monospace; font-weight: 700; letter-spacing: 0.12em; }
@@ -111,8 +111,8 @@ textarea.field { resize: none; }
 .daycell.month { min-height: 46px; gap: 3px; padding: 2px 0; }
 .daynum { width: 34px; height: 34px; border-radius: 17px; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600; }
 .daynum.sm { width: 30px; height: 30px; font-size: 15px; }
-.dots { display: flex; gap: 2px; height: 6px; }
-.dots i { width: 6px; height: 6px; border-radius: 3px; display: block; }
+.dots { display: flex; gap: 2px; height: 9px; }
+.dots i { width: 9px; height: 9px; border-radius: 5px; display: block; }
 .small.center { text-align: center; }
 
 .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }

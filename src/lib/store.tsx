@@ -6,24 +6,30 @@ import type { Fields as AppleFields } from './ics';
 import { addDays } from './dates';
 import { shiftSkips } from './repeat';
 import { isImported } from './paste';
-import type { Activity, CalEvent, Collections, ColName, Expense, Meal, Meta, Note, Owner, Person, ShopItem, Todo } from './types';
+import type { Activity, CalEvent, Collections, ColName, Expense, Meal, Meta, Note, Owner, Person, ShopItem, Todo, Who } from './types';
 
 export type Fields = AppleFields & Pick<CalEvent, 'repeat' | 'every' | 'until'>;
 // For a repeating event: only the day tapped, or that day and every one after it.
 export type Scope = 'one' | 'later';
 
+// Picked to differ in lightness as well as hue, so they stay apart in small dots and with color blindness.
+// bg: dots and filled tags. fg: text on bg. ink: a name written on white.
 export const COLORS = {
-  a: { bg: '#E3ECFB', fg: '#1D4FB0', dot: '#2F6FDE' },
-  b: { bg: '#FCE7D9', fg: '#A4440C', dot: '#C2530F' },
-  both: { bg: '#ECE9F7', fg: '#4B3E99', dot: '#6A5BD1' }
+  a: { bg: '#1570EF', fg: '#FFFFFF', ink: '#1558C0' },
+  b: { bg: '#E87500', fg: '#1C1C1E', ink: '#A4440C' },
+  both: { bg: '#4A1170', fg: '#FFFFFF', ink: '#4A1170' },
+  pet: { bg: '#8FD9BE', fg: '#1C1C1E', ink: '#0A5C4C' }
 };
+
+// Who a to-do is for. Once the pet's name is removed, its to-dos belong to both people.
+export const todoWho = (t: Todo, pet?: string): Who => (pet && t.pet && t.owner === 'both' ? 'pet' : t.owner);
 
 interface Data {
   events: CalEvent[]; todos: Todo[]; shop: ShopItem[]; meals: Meal[]; expenses: Expense[]; notes: Note[]; activity: Activity[];
 }
 interface Store extends Data {
   backend: Backend; session: Session; meta: Meta; me: Person; partner: Person;
-  name: (o: Owner) => string;
+  name: (o: Who) => string;
   put: <K extends ColName>(col: K, doc: Omit<Collections[K], 'id'> & { id?: string }, log?: string) => void;
   patch: <K extends ColName>(col: K, id: string, p: Partial<Collections[K]>, log?: string) => void;
   del: (col: ColName, id: string, log?: string) => void;
@@ -64,7 +70,7 @@ export function StoreProvider({ backend, session, children }: { backend: Backend
 
   const store = useMemo<Store>(() => {
     const me = session.me; const partner: Person = me === 'a' ? 'b' : 'a';
-    const name = (o: Owner) => (o === 'both' ? 'Both' : meta.names[o] || (o === 'a' ? 'Person 1' : 'Person 2'));
+    const name = (o: Who) => (o === 'both' ? 'Both' : o === 'pet' ? meta.names.pet || 'Pet' : meta.names[o] || (o === 'a' ? 'Person 1' : 'Person 2'));
     const log = (text?: string) => {
       if (!text || backend.mode !== 'cloud') return;
       const a: Activity = { id: newId(), by: me, text: `${name(me)} ${text}`, at: Date.now() };
