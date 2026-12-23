@@ -42,6 +42,11 @@ npm run build    # production build into dist/
 Pushing to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`
 (Settings → Pages → Source: GitHub Actions).
 
+## Repeating events
+An event can repeat every day, week, 2 weeks, month or year, with or without a last day. It is saved once, with its rule.
+Changing or deleting one asks whether you mean only that day, or that day and every later one.
+With the Apple Calendar helper connected, repeating events stay in the planner only.
+
 ## What a web app can't do on iPhone
 - No Home Screen widgets.
 - It can't read Apple Calendar directly. The free calendar helper does that instead (below). Without it, each event

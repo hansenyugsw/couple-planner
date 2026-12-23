@@ -57,7 +57,8 @@ export default function Settings() {
 }
 
 function AppleCard() {
-  const { meta, backend, apple, plannerEvents, moveToApple, say } = useStore();
+  const { meta, backend, apple, plannerEvents: all, moveToApple, say } = useStore();
+  const plannerEvents = all.filter((e) => !e.repeat); // repeating events stay in the planner
   const [url, setUrl] = useState('');
   const connect = () => {
     const u = helperUrl(url);

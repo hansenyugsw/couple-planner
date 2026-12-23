@@ -2,7 +2,14 @@ export type Person = 'a' | 'b';
 export type Owner = Person | 'both';
 export type Repeat = 'none' | 'daily' | 'weekly' | 'monthly';
 
-export interface CalEvent { id: string; title: string; date: string; time: string; owner: Owner; apple?: AppleInfo }
+export type EventRepeat = Exclude<Repeat, 'none'> | 'yearly';
+
+// date is the first day. The rest is only set on repeating events, and null means the same as missing:
+// every: 2 with weekly is every other week. until: last day it may fall on. skip: days left out of the series.
+export interface CalEvent {
+  id: string; title: string; date: string; time: string; owner: Owner; apple?: AppleInfo;
+  repeat?: EventRepeat | null; every?: number | null; until?: string | null; skip?: string[] | null;
+}
 // Set on events that live in the connected Apple calendar. These are never stored in Firestore.
 export interface AppleInfo { href: string; etag: string; date: string; time: string; pending: boolean; locked?: 'repeats' | 'invite' }
 export interface Todo { id: string; title: string; owner: Owner; due: string; repeat: Repeat; done: boolean }

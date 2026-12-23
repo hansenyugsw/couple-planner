@@ -53,7 +53,7 @@ main { padding: 6px 16px 24px; display: flex; flex-direction: column; gap: 14px;
 .big { font-size: 30px; font-weight: 700; }
 .struck { text-decoration: line-through; color: #8A8A8E; }
 .error { color: #C4260B; font-size: 14px; text-align: center; }
-.lbl { font-size: 13px; color: var(--muted); min-width: 46px; }
+.lbl { font-size: 13px; color: var(--muted); min-width: 52px; white-space: nowrap; }
 .time { width: 64px; font-size: 13px; font-weight: 600; color: var(--muted); flex: none; }
 .daylbl { width: 38px; font-size: 13px; font-weight: 600; color: var(--muted); flex: none; }
 .stripe { width: 4px; align-self: stretch; border-radius: 2px; flex: none; }
@@ -153,3 +153,6 @@ textarea.field { resize: none; }
 .evbtn { border: none; background: none; padding: 6px 0; text-align: left; font-size: inherit; color: inherit; display: flex; flex-direction: column; min-height: 36px; justify-content: center; }
 .editev { display: flex; flex-direction: column; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 button.mini { border: none; background: none; min-height: 36px; }
+.primary.soft { background: #E3F2EE; color: var(--accent-dark); }
+.primary.danger { background: #C4260B; }
+.editev .primary { white-space: nowrap; padding: 10px 12px; }
