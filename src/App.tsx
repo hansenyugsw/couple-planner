@@ -44,7 +44,7 @@ const TABS = [
   { id: 'more', label: 'More', title: 'More' }
 ];
 const SUBS: Record<string, { title: string; mark: string; tint: string; ink: string; sub: string }> = {
-  meals: { title: 'Meal plan', mark: 'M', tint: '#E3F2EE', ink: '#0A5C4C', sub: 'Dinners for the week, ingredients to the list' },
+  meals: { title: 'Meal plan', mark: 'M', tint: '#E3F2EE', ink: '#0A5C4C', sub: 'Dinners for the week, or a random cuisine' },
   expenses: { title: 'Expenses', mark: '$', tint: '#FFF4D6', ink: '#7A5600', sub: 'What you spend, by category and person' },
   notes: { title: 'Shared notes', mark: 'N', tint: '#ECE9F7', ink: '#4B3E99', sub: 'Wi-Fi, gift ideas, important numbers' },
   import: { title: 'Bring in Apple Calendar', mark: 'C', tint: '#E3ECFB', ink: '#1D4FB0', sub: 'Copy your upcoming events into the planner' },

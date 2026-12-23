@@ -9,9 +9,9 @@ const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
 export function useAddShop() {
   const { shop, me, put, say } = useStore();
-  return (name: string, store: string, quiet = false) => {
-    if (shop.some((x) => !x.done && same(x.name, name))) { if (!quiet) say(`${name} is already on the list.`); return false; }
-    put('shop', { name, store, by: me, done: false, at: Date.now(), boughtBy: null, boughtAt: null }, quiet ? undefined : `added ${name} to the shopping list (${store})`);
+  return (name: string, store: string) => {
+    if (shop.some((x) => !x.done && same(x.name, name))) { say(`${name} is already on the list.`); return false; }
+    put('shop', { name, store, by: me, done: false, at: Date.now(), boughtBy: null, boughtAt: null }, `added ${name} to the shopping list (${store})`);
     return true;
   };
 }
