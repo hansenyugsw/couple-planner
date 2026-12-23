@@ -9,7 +9,9 @@ export type EventRepeat = Exclude<Repeat, 'none'> | 'yearly';
 export interface CalEvent {
   id: string; title: string; date: string; time: string; owner: Owner; apple?: AppleInfo;
   repeat?: EventRepeat | null; every?: number | null; until?: string | null; skip?: string[] | null;
+  gone?: boolean;
 }
+// gone: brought in from Apple Calendar, then deleted here. It is kept, hidden, so pasting again doesn't bring it back.
 // Set on events that live in the connected Apple calendar. These are never stored in Firestore.
 export interface AppleInfo { href: string; etag: string; date: string; time: string; pending: boolean; locked?: 'repeats' | 'invite' }
 export interface Todo { id: string; title: string; owner: Owner; due: string; repeat: Repeat; done: boolean }

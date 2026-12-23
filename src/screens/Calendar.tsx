@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useStore, COLORS, type Fields, type Scope } from '../lib/store';
 import { byTime, occurrences, repeatLabel, rrule, type Rule } from '../lib/repeat';
 import { addDays, addMonths, dow, DOW, fmtTime, iso, longDay, MONTHS, parse, short, today, weekStart } from '../lib/dates';
+import { isImported } from '../lib/paste';
 import type { CalEvent, EventRepeat, Owner } from '../lib/types';
 import { Card, cycle, DeleteBtn, Field, OwnerPills, OwnerTag, Segmented } from '../components/ui';
 
@@ -181,7 +182,7 @@ export default function Calendar() {
                   <span>{e.title}</span>{e.apple?.pending && <span className="small muted-ink">Waiting to sync</span>}
                   {e.repeat && <span className="small muted-ink">{repeatLabel(e)}</span>}
                 </button>}
-            {!e.apple && !(apple.on && e.repeat) && (apple.on
+            {!e.apple && !isImported(e) && !(apple.on && e.repeat) && (apple.on
               ? <button className="mini" aria-label={`Move ${e.title} to Apple Calendar`} onClick={() => moveToApple([e])}>Move</button>
               : <a className="mini" href={icsFor(events.find((x) => x.id === e.id) || e)} download={`${e.title}.ics`} aria-label={`Add ${e.title} to Apple Calendar`}>+Cal</a>)}
             {e.apple?.locked ? <OwnerTag owner={e.owner} /> : <>
