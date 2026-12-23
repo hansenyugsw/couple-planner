@@ -21,7 +21,7 @@ export interface ShopItem {
   boughtBy?: Person | null; boughtAt?: number | null;
 }
 // name is empty when only a cuisine is chosen. cuisine: missing means go by the dish, '' means deliberately none.
-export interface Meal { id: string; date: string; name: string; cook: Owner | ''; cuisine?: string }
+export interface Meal { id: string; date: string; name: string; cuisine?: string }
 export interface Expense { id: string; what: string; amount: number; cat: string; by: Person; shared: boolean; date: string }
 export interface Note { id: string; title: string; body: string; at: number }
 export interface Activity { id: string; by: Person; text: string; at: number }

@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { useStore } from '../lib/store';
 import { addDays, DOW, short, today, weekStart } from '../lib/dates';
-import type { Owner } from '../lib/types';
 import { cuisineOf, cuisineOfDish, mealTitle, randomCuisine, same } from '../lib/cuisines';
-import { Card, Field, OwnerTag } from '../components/ui';
+import { Card, Field } from '../components/ui';
 import { useAddShop } from './Shopping';
 
 export const RECIPES: Record<string, string[]> = {
@@ -17,9 +16,7 @@ export const RECIPES: Record<string, string[]> = {
 };
 
 export default function Meals() {
-  const { meals, meta, me, partner, name, put, patch, del, say } = useStore();
-  const nextCook = (c: Owner | ''): Owner | '' => (c === '' ? me : c === me ? partner : c === partner ? 'both' : '');
-  const cookLabel = (c: Owner) => (c === 'both' ? 'Cooking together' : `${name(c)} cooks`);
+  const { meals, meta, put, patch, del, say } = useStore();
   const addShop = useAddShop();
   const [start, setStart] = useState(weekStart(today()));
   const [open, setOpen] = useState<string | null>(null);
@@ -32,14 +29,14 @@ export default function Meals() {
     // A dish typed on a Thai night stays Thai; a suggested dish brings its own cuisine.
     const kept = m?.cuisine && m.cuisine !== cuisineOfDish(m.name) ? m.cuisine : '';
     const cuisine = cuisineOfDish(nm) || kept;
-    if (m) patch('meals', m.id, { name: nm, cuisine }); else put('meals', { id: d, date: d, name: nm, cook: '' as Owner | '' }, `planned ${nm} for ${short(d)}`);
+    if (m) patch('meals', m.id, { name: nm, cuisine }); else put('meals', { id: d, date: d, name: nm }, `planned ${nm} for ${short(d)}`);
     setOpen(null); setCustom('');
   };
 
   const cuisines = [...(meta.names.cuisines || [])].sort((a, b) => a.localeCompare(b));
   const setCuisine = (d: string, c: string, log: string) => {
     const m = mealOn(d);
-    if (m) patch('meals', m.id, { cuisine: c }, log); else put('meals', { id: d, date: d, name: '', cook: '', cuisine: c }, log);
+    if (m) patch('meals', m.id, { cuisine: c }, log); else put('meals', { id: d, date: d, name: '', cuisine: c }, log);
   };
   const tapCuisine = (d: string, c: string) => {
     const m = mealOn(d);
@@ -62,7 +59,7 @@ export default function Meals() {
       const [prev, next] = beside(d);
       const c = randomCuisine(cuisines, [mealOn(addDays(d, -1)) ? prev : before, next]);
       before = c;
-      if (c) { n++; put('meals', { id: d, date: d, name: '', cook: '', cuisine: c }); }
+      if (c) { n++; put('meals', { id: d, date: d, name: '', cuisine: c }); }
     });
     say(n === empty.length ? `Picked ${n} ${n === 1 ? 'cuisine' : 'cuisines'}.` : `Picked ${n} of ${empty.length}. Add more cuisines to fill the rest.`);
   };
@@ -101,8 +98,6 @@ export default function Meals() {
                   </span>
                 </button>
                 {cuisines.length > 0 && canRoll(d) && <button className="dice" aria-label={`Random cuisine for ${short(d)}`} onClick={() => roll(d)}><Dice /></button>}
-                {m && <OwnerTag owner={m.cook || 'both'} text={m.cook ? cookLabel(m.cook) : 'Who cooks?'} label="Change who cooks"
-                  onClick={() => patch('meals', m.id, { cook: nextCook(m.cook) })} />}
               </div>
               {isOpen && (
                 <div className="chips indent">
