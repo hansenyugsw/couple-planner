@@ -20,9 +20,9 @@ export default function Home({ go }: { go: Go }) {
   const tonight = mealTitle(meals.find((m) => m.date === t));
 
   const tiles = [
-    { label: 'Tonight', value: tonight || 'Plan dinner', mark: 'M', tint: 'var(--accent-soft)', ink: 'var(--accent-dark)', sub: 'meals' },
-    { label: 'Spent this month', value: money(monthTotal(expenses)), mark: '$', tint: 'var(--amber-soft)', ink: 'var(--amber)', sub: 'expenses' },
-    { label: 'Notes', value: `${notes.length} shared`, mark: 'N', tint: 'var(--violet-soft)', ink: 'var(--violet)', sub: 'notes' }
+    { label: 'Tonight', value: tonight || 'Plan dinner', mark: 'M', tint: 'var(--accent-soft)', ink: 'var(--accent-dark)', tab: 'meals' },
+    { label: 'Spent this month', value: money(monthTotal(expenses)), mark: '$', tint: 'var(--amber-soft)', ink: 'var(--amber)', tab: 'more', sub: 'expenses' },
+    { label: 'Notes', value: `${notes.length} shared`, mark: 'N', tint: 'var(--violet-soft)', ink: 'var(--violet)', tab: 'more', sub: 'notes' }
   ];
 
   return (
@@ -72,7 +72,7 @@ export default function Home({ go }: { go: Go }) {
       <h4 className="caps section">Shortcuts</h4>
       <section className="grid3" aria-label="Shortcuts">
         {tiles.map((x) => (
-          <button key={x.sub} className="shortcut" onClick={() => go('more', x.sub)}>
+          <button key={x.label} className="shortcut" onClick={() => go(x.tab, x.sub)}>
             <span className="mark" style={{ background: x.tint, color: x.ink }}>{x.mark}</span>
             <span className="small muted-ink strong">{x.label}</span>
             <span className="strong">{x.value}</span>
