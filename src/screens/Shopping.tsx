@@ -5,7 +5,6 @@ import type { ShopItem } from '../lib/types';
 import { Card, Check, DeleteBtn, Field, OwnerTag, Pills } from '../components/ui';
 
 export const STORES = ['Grocery', 'Target', 'Costco', 'Asian market', 'Pharmacy', 'Other'];
-const USUALS = ['Milk', 'Eggs', 'Bread', 'Bananas', 'Coffee', 'Paper towels', 'Dish soap', 'Toilet paper'];
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
 export function useAddShop() {
@@ -34,7 +33,6 @@ export default function Shopping() {
   const left = shop.filter((x) => !x.done);
   const groups = headings.map((s) => ({ s, items: left.filter((x) => storeOf(x) === s).sort((a, b) => b.at - a.at) })).filter((g) => g.items.length);
   const bought = shop.filter((x) => x.done).sort((a, b) => (b.boughtAt || 0) - (a.boughtAt || 0) || b.at - a.at);
-  const usuals = USUALS.filter((n) => !left.some((x) => same(x.name, n)));
 
   const add = () => { const n = text.trim(); if (n && addShop(n, store)) setText(''); };
   const buy = (x: ShopItem) => { patch('shop', x.id, { done: true, boughtBy: me, boughtAt: Date.now() }); setOpen(null); };
@@ -57,10 +55,6 @@ export default function Shopping() {
         <span className="small muted-ink">Where to buy it</span>
         <StorePicker value={store} stores={stores} onPick={setStore} addStore={addStore} />
         {own.includes(store) && <button className="link small left" onClick={removeStore}>Remove {store} from your stores</button>}
-        {usuals.length > 0 && <>
-          <span className="small muted-ink">Usuals, tap to add to {store}</span>
-          <div className="chips">{usuals.map((n) => <button key={n} className="chip" onClick={() => addShop(n, store) && say(`${n} added to ${store}.`)}>+ {n}</button>)}</div>
-        </>}
       </Card>
 
       {groups.map((g) => (
