@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useStore, COLORS } from '../lib/store';
 import { addDays, addMonths, dow, DOW, fmtTime, iso, longDay, MONTHS, parse, short, today, weekStart } from '../lib/dates';
+import { isImported } from '../lib/paste';
 import type { CalEvent, Owner } from '../lib/types';
 import { Card, cycle, DeleteBtn, Field, OwnerPills, OwnerTag, Segmented } from '../components/ui';
 
@@ -122,7 +123,7 @@ export default function Calendar() {
               : <button className="grow evbtn" aria-label={`Edit ${e.title}`} onClick={() => setEditing(e.id)}>
                   <span>{e.title}</span>{e.apple?.pending && <span className="small muted-ink">Waiting to sync</span>}
                 </button>}
-            {!e.apple && (apple.on
+            {!e.apple && !isImported(e) && (apple.on
               ? <button className="mini" aria-label={`Move ${e.title} to Apple Calendar`} onClick={() => moveToApple([e])}>Move</button>
               : <a className="mini" href={icsFor(e)} download={`${e.title}.ics`} aria-label={`Add ${e.title} to Apple Calendar`}>+Cal</a>)}
             {e.apple?.locked ? <OwnerTag owner={e.owner} /> : <>

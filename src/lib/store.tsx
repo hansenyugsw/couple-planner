@@ -3,6 +3,7 @@ import type { Backend, Session } from './backend';
 import { newId } from './backend';
 import { useApple, type AppleState } from './apple';
 import type { Fields } from './ics';
+import { isImported } from './paste';
 import type { Activity, CalEvent, Collections, ColName, Expense, Meal, Meta, Note, Owner, Person, ShopItem, Todo } from './types';
 
 export const COLORS = {
@@ -25,6 +26,7 @@ interface Store extends Data {
   addEvent: (f: Fields, log?: string) => void;
   editEvent: (e: CalEvent, f: Fields, log?: string) => void;
   removeEvent: (e: CalEvent, log?: string) => void;
+  importEvents: (list: CalEvent[]) => Promise<void>;
   moveToApple: (list: CalEvent[]) => void;
   toast: string; say: (msg: string) => void;
 }
@@ -63,12 +65,19 @@ export function StoreProvider({ backend, session, children }: { backend: Backend
       // keep the feed short
       data.activity.slice().sort((x, y) => y.at - x.at).slice(40).forEach((old) => void backend.remove('activity', old.id));
     };
+    const shown = data.events.filter((e) => !e.gone);
     return {
-      ...data, events: apple.on ? [...data.events, ...apple.events] : data.events, plannerEvents: data.events,
+      ...data, events: apple.on ? [...shown, ...apple.events] : shown, plannerEvents: shown,
       apple: { ...apple, refresh: () => void sync?.sync(), discard: () => void sync?.discard(), look: (d) => sync?.look(d) },
       addEvent: (f, l) => { if (sync) void sync.add(f); else void backend.set('events', { ...f, id: newId() }); log(l); },
       editEvent: (e, f, l) => { if (e.apple) void sync?.edit(e, f); else void backend.update('events', e.id, f); log(l); },
-      removeEvent: (e, l) => { if (e.apple) void sync?.remove(e); else void backend.remove('events', e.id); log(l); },
+      removeEvent: (e, l) => {
+        if (e.apple) void sync?.remove(e);
+        else if (isImported(e)) void backend.update('events', e.id, { gone: true, title: '' });
+        else void backend.remove('events', e.id);
+        log(l);
+      },
+      importEvents: async (list) => { await backend.addEvents(list); log(`brought in ${list.length} ${list.length === 1 ? 'event' : 'events'} from Apple Calendar`); },
       moveToApple: (list) => list.forEach((e) => void sync?.add({ title: e.title, date: e.date, time: e.time, owner: e.owner }, e.id)),
       backend, session, meta, me, partner, name, toast, say: setToast,
       put: (col, doc, l) => { void backend.set(col, { ...doc, id: doc.id || newId() } as never); log(l); },

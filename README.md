@@ -47,5 +47,11 @@ Pushing to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`
 - It can't read Apple Calendar directly. The free calendar helper does that instead (below). Without it, each event
   has a **+Cal** button that adds it to Apple Calendar.
 
+## Bringing in events from Apple Calendar
+**More → Bring in Apple Calendar** copies upcoming events into the planner. An iPhone shortcut you make once (steps on
+that screen) copies them, and you paste them in. It never changes Apple Calendar and needs no password. Imported
+events can be edited and deleted like any other. Pasting again only adds events that weren't brought in before.
+Each day of a longer event, and each date of a repeating one, becomes its own event.
+
 ## Connecting Apple Calendar
 Optional. A small free helper on Cloudflare reads and writes one iCloud calendar. See [helper/README.md](helper/README.md).
