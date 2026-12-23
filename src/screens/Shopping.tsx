@@ -40,10 +40,10 @@ export default function Shopping() {
   const addStore = (n: string) => {
     const known = headings.find((s) => same(s, n));
     if (known && stores.includes(known)) return known;
-    void backend.addStore(known || n);
+    void backend.addTo('stores', known || n);
     return known || n;
   };
-  const removeStore = () => { void backend.removeStore(store); setStore('Grocery'); say(`${store} removed from your stores.`); };
+  const removeStore = () => { void backend.removeFrom('stores', store); setStore('Grocery'); say(`${store} removed from your stores.`); };
 
   return (
     <>

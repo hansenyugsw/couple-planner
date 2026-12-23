@@ -89,6 +89,10 @@ textarea.field { resize: none; }
 .chips.indent { padding: 0 0 12px 48px; }
 .chip { border: 1.5px solid transparent; background: var(--bg); color: var(--ink); border-radius: 14px; padding: 6px 11px; font-size: 13px; min-height: 32px; }
 .chip[aria-pressed='true'] { border-color: var(--accent); background: #E3F2EE; }
+.chips .caps.full { width: 100%; }
+.chips .chip + .caps.full { margin-top: 8px; }
+.dice { border: none; background: none; color: var(--accent); width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; padding: 0; flex: none; }
+.dicebtn { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .tag { border: none; font-size: 12px; font-weight: 600; padding: 5px 9px; border-radius: 10px; white-space: nowrap; display: inline-flex; align-items: center; min-height: 26px; }
 .xbtn { border: none; background: none; color: #8A8A8E; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; padding: 0; flex: none; }
 .check { width: 28px; height: 28px; flex: none; border-radius: 14px; border: 2px solid #C7C7CC; background: #fff; padding: 0; display: flex; align-items: center; justify-content: center; }

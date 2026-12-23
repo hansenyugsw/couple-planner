@@ -20,13 +20,16 @@ export interface ShopItem {
   id: string; name: string; store: string; by: Person; done: boolean; at: number;
   boughtBy?: Person | null; boughtAt?: number | null;
 }
-export interface Meal { id: string; date: string; name: string; cook: Owner | '' }
+// name is empty when only a cuisine is chosen. cuisine: missing means go by the dish, '' means deliberately none.
+export interface Meal { id: string; date: string; name: string; cook: Owner | ''; cuisine?: string }
 export interface Expense { id: string; what: string; amount: number; cat: string; by: Person; shared: boolean; date: string }
 export interface Note { id: string; title: string; body: string; at: number }
 export interface Activity { id: string; by: Person; text: string; at: number }
 // helper: address of the Apple Calendar helper. stores: shops the couple added themselves.
+// cuisines: the ones they cook, for random picks. There are no built-in ones, on purpose.
 // They sit inside names because that is the only household field the published Firestore rules let members change.
-export interface Meta { names: { a: string; b: string; helper?: string; stores?: string[] } }
+export interface Meta { names: { a: string; b: string; helper?: string; stores?: string[]; cuisines?: string[] } }
+export type SharedList = 'stores' | 'cuisines';
 
 export interface Collections {
   events: CalEvent; todos: Todo; shop: ShopItem; meals: Meal; expenses: Expense; notes: Note; activity: Activity;

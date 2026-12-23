@@ -1,6 +1,7 @@
 import { useStore, COLORS } from '../lib/store';
 import { addDays, DOW, dow, fmtTime, today } from '../lib/dates';
 import { byTime, occurrences } from '../lib/repeat';
+import { mealTitle } from '../lib/cuisines';
 import { Card, OwnerTag } from '../components/ui';
 import { money, monthTotal } from './Expenses';
 
@@ -14,7 +15,7 @@ export default function Home({ go }: { go: Go }) {
   const upNext = occurrences(events, addDays(t, 1), end).sort(byTime).slice(0, 5);
   const open = todos.filter((x) => !x.done);
   const dueToday = open.filter((x) => x.due && x.due <= t).length;
-  const tonight = meals.find((m) => m.date === t)?.name;
+  const tonight = mealTitle(meals.find((m) => m.date === t));
 
   const tiles = [
     { label: 'Tonight', value: tonight || 'Plan dinner', mark: 'M', tint: '#E3F2EE', ink: '#0A5C4C', sub: 'meals' },

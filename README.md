@@ -47,6 +47,11 @@ An event can repeat every day, week, 2 weeks, month or year, with or without a l
 Changing or deleting one asks whether you mean only that day, or that day and every later one.
 With the Apple Calendar helper connected, repeating events stay in the planner only.
 
+## Random cuisines in the meal plan
+The dice next to a day picks a cuisine for it, and **Randomize empty days** fills the rest of the week from today on.
+A cuisine can repeat, but not two days in a row. Dinners you chose are never replaced. The list of cuisines
+starts empty: add the ones you cook at the top of the screen. You both share it.
+
 ## What a web app can't do on iPhone
 - No Home Screen widgets.
 - It can't read Apple Calendar directly. The free calendar helper does that instead (below). Without it, each event
