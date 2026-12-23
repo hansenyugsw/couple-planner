@@ -6,12 +6,18 @@ export interface CalEvent { id: string; title: string; date: string; time: strin
 // Set on events that live in the connected Apple calendar. These are never stored in Firestore.
 export interface AppleInfo { href: string; etag: string; date: string; time: string; pending: boolean; locked?: 'repeats' | 'invite' }
 export interface Todo { id: string; title: string; owner: Owner; due: string; repeat: Repeat; done: boolean }
-export interface ShopItem { id: string; name: string; store: string; by: Person; done: boolean; at: number }
+// by/at: who added it and when. boughtBy/boughtAt: who bought it and when; empty until it is checked off.
+export interface ShopItem {
+  id: string; name: string; store: string; by: Person; done: boolean; at: number;
+  boughtBy?: Person | null; boughtAt?: number | null;
+}
 export interface Meal { id: string; date: string; name: string; cook: Owner | '' }
 export interface Expense { id: string; what: string; amount: number; cat: string; by: Person; shared: boolean; date: string }
 export interface Note { id: string; title: string; body: string; at: number }
 export interface Activity { id: string; by: Person; text: string; at: number }
-export interface Meta { names: { a: string; b: string; helper?: string } } // helper: address of the Apple Calendar helper
+// helper: address of the Apple Calendar helper. stores: shops the couple added themselves.
+// They sit inside names because that is the only household field the published Firestore rules let members change.
+export interface Meta { names: { a: string; b: string; helper?: string; stores?: string[] } }
 
 export interface Collections {
   events: CalEvent; todos: Todo; shop: ShopItem; meals: Meal; expenses: Expense; notes: Note; activity: Activity;

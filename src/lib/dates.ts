@@ -20,6 +20,12 @@ export const fmtTime = (t: string) => {
   if (!t) return 'All day';
   const [h, m] = t.split(':').map(Number); return `${(h % 12) || 12}:${pad(m)} ${h < 12 ? 'AM' : 'PM'}`;
 };
+// When something happened: "today at 6:40 PM", "yesterday at 6:40 PM", "Dec 12 at 6:40 PM"
+export const when = (at: number) => {
+  const d = new Date(at); const day = iso(d); const t = today();
+  const label = day === t ? 'today' : day === addDays(t, -1) ? 'yesterday' : short(day);
+  return `${label} at ${fmtTime(`${pad(d.getHours())}:${pad(d.getMinutes())}`)}`;
+};
 export const relDue = (s: string) => {
   if (!s) return '';
   const t = today(); if (s < t) return 'Overdue, ' + short(s);

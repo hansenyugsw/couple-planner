@@ -27,6 +27,7 @@ main { padding: 6px 16px 24px; display: flex; flex-direction: column; gap: 14px;
 .card.list > .listrow:last-child, .card.list > .block:last-child .listrow { border-bottom: none; }
 .card:not(.list) .listrow { border-bottom: none; border-top: 1px solid var(--line); padding-bottom: 0; }
 .block { border-bottom: 1px solid var(--line); }
+.card.list > .block:last-child { border-bottom: none; }
 .block .listrow { border-bottom: none; }
 .row { display: flex; align-items: center; gap: 8px; }
 .row.wrap { flex-wrap: wrap; }
@@ -60,6 +61,9 @@ main { padding: 6px 16px 24px; display: flex; flex-direction: column; gap: 14px;
 .upnext { padding: 5px 0; gap: 12px; }
 .notebody { white-space: pre-line; font-size: 15px; color: var(--ink2); }
 .code { font-family: ui-monospace, Menlo, monospace; font-weight: 700; letter-spacing: 0.12em; }
+
+.editshop { display: flex; flex-direction: column; gap: 10px; padding: 0 0 12px 38px; }
+.pill.add { border-style: dashed; color: var(--accent); }
 
 .fieldwrap { display: flex; flex: 1; min-width: 0; gap: 6px; }
 .fieldwrap.col { flex-direction: column; }
