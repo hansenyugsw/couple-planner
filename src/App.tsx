@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { loadSession, openBackend, saveSession, type Backend, type Session } from './lib/backend';
-import { COLORS, StoreProvider, useStore } from './lib/store';
+import { StoreProvider, useStore } from './lib/store';
 import { longDay, today } from './lib/dates';
 import Setup from './screens/Setup';
 import Home from './screens/Home';
@@ -48,11 +48,11 @@ const SUBS: Record<string, { title: string; mark: string; tint: string; ink: str
   expenses: { title: 'Expenses', mark: '$', tint: 'var(--amber-soft)', ink: 'var(--amber)', sub: 'What you spend, by category and person' },
   notes: { title: 'Shared notes', mark: 'N', tint: 'var(--violet-soft)', ink: 'var(--violet)', sub: 'Wi-Fi, gift ideas, important numbers' },
   import: { title: 'Bring in Apple Calendar', mark: 'C', tint: 'var(--blue-soft)', ink: 'var(--blue)', sub: 'Copy your upcoming events into the planner' },
-  settings: { title: 'Sharing and settings', mark: 'i', tint: 'var(--gray-soft)', ink: 'var(--ink2)', sub: 'Names, dark mode, invite your partner' }
+  settings: { title: 'Sharing and settings', mark: 'i', tint: 'var(--gray-soft)', ink: 'var(--ink2)', sub: 'Names, colors, dark mode, inviting' }
 };
 
 function Shell() {
-  const { me, name, activity, toast, backend } = useStore();
+  const { me, name, activity, toast, backend, tones } = useStore();
   const [tab, setTab] = useState('home');
   const [sub, setSub] = useState<string | null>(null);
   const [from, setFrom] = useState('more');
@@ -87,7 +87,7 @@ function Shell() {
               <Icon name="bell" />{unread > 0 && <span className="badge">{unread}</span>}
             </button>
           )}
-          <span className="avatar" style={{ background: COLORS[me].bg, color: COLORS[me].fg }} aria-label={`You are ${name(me)}`}>{name(me).charAt(0).toUpperCase()}</span>
+          <span className="avatar" style={{ background: tones[me].bg, color: tones[me].fg }} aria-label={`You are ${name(me)}`}>{name(me).charAt(0).toUpperCase()}</span>
         </div>
       </header>
 

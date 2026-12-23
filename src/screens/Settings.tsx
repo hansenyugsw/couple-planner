@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { useStore } from '../lib/store';
+import { colorsOf, PALETTE, pickColor, useStore } from '../lib/store';
+import type { Who } from '../lib/types';
 import { saveSession } from '../lib/backend';
 import { hasCloud } from '../lib/config';
 import { forgetApple, helperUrl } from '../lib/apple';
@@ -38,6 +39,8 @@ export default function Settings() {
         <button className="primary" onClick={saveNames}>Save names</button>
       </Card>
 
+      <ColorsCard />
+
       <Card>
         <h3>Appearance</h3>
         <Segmented<Theme> label="Appearance" value={theme} onChange={(t) => { setTheme(t); saveTheme(t); }}
@@ -71,6 +74,31 @@ export default function Settings() {
         }}>{session.mode === 'cloud' ? 'Leave this household on this phone' : 'Start over'}</button>
       </Card>
     </>
+  );
+}
+
+function ColorsCard() {
+  const { meta, backend, me, partner, name, say } = useStore();
+  const now = colorsOf(meta.names.colors);
+  const people: Who[] = meta.names.pet ? [me, partner, 'both', 'pet'] : [me, partner, 'both'];
+  return (
+    <Card>
+      <h3>Colors</h3>
+      {people.map((who) => (
+        <div key={who} className="row between" role="group" aria-label={`Color for ${name(who)}`}>
+          <span>{name(who)}</span>
+          <span className="colors">{PALETTE.map((p) => (
+            <button key={p.v} className="swatch" aria-label={p.label} aria-pressed={now[who] === p.v} onClick={() => {
+              if (now[who] === p.v) return;
+              const had = people.find((w) => now[w] === p.v);
+              void backend.setMeta({ names: { ...meta.names, colors: pickColor(now, who, p.v) } });
+              if (had) say(`${name(who)} and ${name(had)} swapped colors.`);
+            }}><i style={{ background: `var(--c-${p.v})` }} /></button>
+          ))}</span>
+        </div>
+      ))}
+      <p className="hint">Both phones use these. Picking a color someone has swaps the two.</p>
+    </Card>
   );
 }
 

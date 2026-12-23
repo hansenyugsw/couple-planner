@@ -46,6 +46,10 @@ Pushing to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`
 Type a pet's name in **More → Sharing and settings → Your names**. It then shows on both phones as a choice for who a to-do
 is for, and as a filter. It is only used for to-dos.
 
+## Colors
+**More → Sharing and settings → Colors** sets the color for each person, both, and the pet, on both phones. The five colors
+were picked as a set that stays distinct with color blindness, in light and dark. Both also has a longer dot.
+
 ## Dark mode
 **More → Sharing and settings → Appearance**: Match iPhone, Light or Dark. It is saved on each phone separately.
 Colors for both looks are at the top of `src/styles.css`.

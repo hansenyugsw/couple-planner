@@ -8,12 +8,13 @@
   --sheet: #F2F2F7; --sheet-card: #FFFFFF;
   --danger: #C4260B; --danger-fill: #C4260B;
   --amber: #7A5600; --amber-soft: #FFF4D6; --violet: #4B3E99; --violet-soft: #ECE9F7; --blue: #1D4FB0; --blue-soft: #E3ECFB; --gray-soft: #E5E5EA;
-  /* Each person's color. They differ in lightness as well as hue, so they stay apart in small dots and with color blindness.
-     Plain: dots and filled tags. -fg: text on it. -ink: a name written on a card. */
-  --a: #1570EF; --a-fg: #FFFFFF; --a-ink: #1558C0;
-  --b: #E87500; --b-fg: #1C1C1E; --b-ink: #A4440C;
-  --both: #4A1170; --both-fg: #FFFFFF; --both-ink: #4A1170;
-  --pet: #8FD9BE; --pet-fg: #1C1C1E; --pet-ink: #0A5C4C;
+  /* The colors people can pick, chosen as a set so that every pair stays apart, also with color blindness. Check that before
+     changing one. Plain: dots and filled tags. -fg: text on it. -ink: a name written on a card. */
+  --c-orange: #CC4400; --c-orange-fg: #FFFFFF; --c-orange-ink: #A84000;
+  --c-blue: #0050E0; --c-blue-fg: #FFFFFF; --c-blue-ink: #0050E0;
+  --c-aqua: #00CEF2; --c-aqua-fg: #1C1C1E; --c-aqua-ink: #006A80;
+  --c-yellow: #FFC400; --c-yellow-fg: #1C1C1E; --c-yellow-ink: #7A5600;
+  --c-black: #1A1A1A; --c-black-fg: #FFFFFF; --c-black-ink: #1A1A1A;
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; color: var(--ink); background: var(--bg);
   -webkit-text-size-adjust: 100%;
 }
@@ -27,11 +28,11 @@
   --sheet: #1C1C1E; --sheet-card: #2C2C2E;
   --danger: #FF8A75;
   --amber: #FFD479; --amber-soft: #3D3010; --violet: #C9BFFF; --violet-soft: #2E2850; --blue: #A3C4FF; --blue-soft: #1B2E52; --gray-soft: #3A3A3C;
-  /* Dark purple vanishes on a dark card, so both is a pale purple here. */
-  --a: #4C8FF8; --a-fg: #1C1C1E; --a-ink: #7DB2FF;
-  --b: #E87500; --b-ink: #FFA04D;
-  --both: #E9D5FF; --both-fg: #1C1C1E; --both-ink: #E9D5FF;
-  --pet: #5EED71; --pet-ink: #5EED71;
+  --c-orange: #E85500; --c-orange-fg: #000000; --c-orange-ink: #FF9A5C;
+  --c-blue: #1F74FF; --c-blue-fg: #000000; --c-blue-ink: #7DB0FF;
+  --c-aqua: #00C8E8; --c-aqua-fg: #000000; --c-aqua-ink: #4CD8F0;
+  --c-yellow: #F5B800; --c-yellow-fg: #000000; --c-yellow-ink: #F5B800;
+  --c-black: #FFFFFF; --c-black-fg: #000000; --c-black-ink: #FFFFFF; /* black can't be seen on a dark card */
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); }
@@ -87,7 +88,8 @@ main { padding: 6px 16px 24px; display: flex; flex-direction: column; gap: 14px;
 .time { width: 64px; font-size: 13px; font-weight: 600; color: var(--muted); flex: none; }
 .daylbl { width: 38px; font-size: 13px; font-weight: 600; color: var(--muted); flex: none; }
 .stripe { width: 5px; align-self: stretch; border-radius: 2px; flex: none; }
-.dot { width: 10px; height: 10px; border-radius: 5px; flex: none; }
+.dot { width: 10px; height: 10px; border-radius: 5px; flex: none; margin-right: 6px; }
+.dot.both { width: 16px; margin-right: 0; }
 .upnext { padding: 5px 0; gap: 12px; }
 .notebody { white-space: pre-line; font-size: 15px; color: var(--ink2); }
 .code { font-family: ui-monospace, Menlo, monospace; font-weight: 700; letter-spacing: 0.12em; }
@@ -143,6 +145,7 @@ textarea.field { resize: none; }
 .daynum.sm { width: 30px; height: 30px; font-size: 15px; }
 .dots { display: flex; gap: 2px; height: 9px; }
 .dots i { width: 9px; height: 9px; border-radius: 5px; display: block; }
+.dots i.both { width: 15px; } /* a longer shape, so it isn't only told by color */
 .small.center { text-align: center; }
 
 .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -196,3 +199,7 @@ button.mini { border: none; background: none; min-height: 36px; }
 .filebtn { display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; }
 .filebtn.busy { opacity: 0.45; }
 .filebtn:focus-within { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
+.colors { display: flex; gap: 4px; }
+.swatch { border: none; background: none; width: 40px; height: 40px; padding: 5px; border-radius: 20px; }
+.swatch i { display: block; width: 30px; height: 30px; border-radius: 15px; }
+.swatch[aria-pressed='true'] { box-shadow: inset 0 0 0 2.5px var(--accent); }

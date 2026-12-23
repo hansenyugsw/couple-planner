@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useStore, COLORS, type Fields, type Scope } from '../lib/store';
+import { useStore, type Fields, type Scope } from '../lib/store';
 import { byTime, occurrences, repeatLabel, rrule, type Rule } from '../lib/repeat';
 import { addDays, addMonths, dow, DOW, fmtTime, iso, longDay, MONTHS, parse, short, today, weekStart } from '../lib/dates';
 import { isImported } from '../lib/paste';
@@ -87,7 +87,7 @@ function EditEvent({ e, save, cancel }: { e: CalEvent; save: (f: Fields, scope?:
 }
 
 export default function Calendar() {
-  const { events, apple, me, partner, addEvent, editEvent, removeEvent, moveToApple, say } = useStore();
+  const { events, apple, me, partner, addEvent, editEvent, removeEvent, moveToApple, say, tones } = useStore();
   const [editing, setEditing] = useState('');
   const [removing, setRemoving] = useState(''); // a repeating event, while asking which days to delete
   const [view, setView] = useState<'week' | 'month'>('week');
@@ -136,7 +136,7 @@ export default function Calendar() {
               <button key={d} className="daycell" aria-label={longDay(d)} aria-pressed={b.sel} onClick={() => setDay(d)}>
                 <span className="small muted-ink">{DOW[i]}</span>
                 <span className="daynum" style={b.style}>{parse(d).getDate()}</span>
-                <span className="dots">{b.owners.map((o) => <i key={o} style={{ background: COLORS[o].bg }} />)}</span>
+                <span className="dots">{b.owners.map((o) => <i key={o} className={o} style={{ background: tones[o].bg }} />)}</span>
               </button>); })}
           </div>
           <button className="navbtn" aria-label="Next week" onClick={() => setDay(addDays(day, 7))}>›</button>
@@ -153,7 +153,7 @@ export default function Calendar() {
             {cells.map((d, i) => { if (!d) return <span key={i} />; const b = dayBtn(d); return (
               <button key={d} className="daycell month" aria-label={longDay(d)} aria-pressed={b.sel} onClick={() => setDay(d)}>
                 <span className="daynum sm" style={b.style}>{parse(d).getDate()}</span>
-                <span className="dots">{b.owners.map((o) => <i key={o} style={{ background: COLORS[o].bg }} />)}</span>
+                <span className="dots">{b.owners.map((o) => <i key={o} className={o} style={{ background: tones[o].bg }} />)}</span>
               </button>); })}
           </div>
         </Card>

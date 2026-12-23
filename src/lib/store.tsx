@@ -6,16 +6,30 @@ import type { Fields as AppleFields } from './ics';
 import { addDays } from './dates';
 import { shiftSkips } from './repeat';
 import { isImported } from './paste';
-import type { Activity, CalEvent, Collections, ColName, Expense, Meal, Meta, Note, Owner, Person, ShopItem, Todo, Who } from './types';
+import type { Activity, CalEvent, Collections, ColName, Color, Colors, Expense, Meal, Meta, Note, Owner, Person, ShopItem, Todo, Who } from './types';
 
 export type Fields = AppleFields & Pick<CalEvent, 'repeat' | 'every' | 'until'>;
 // For a repeating event: only the day tapped, or that day and every one after it.
 export type Scope = 'one' | 'later';
 
-// The colors themselves are in styles.css, once for light and once for dark.
+// Everyone's color, by CSS variables in styles.css, once for light and once for dark.
 // bg: dots and filled tags. fg: text on bg. ink: a name written on a card.
-const color = (who: Who) => ({ bg: `var(--${who})`, fg: `var(--${who}-fg)`, ink: `var(--${who}-ink)` });
-export const COLORS = { a: color('a'), b: color('b'), both: color('both'), pet: color('pet') };
+export const PALETTE: { v: Color; label: string }[] = [
+  { v: 'orange', label: 'Orange' }, { v: 'blue', label: 'Blue' }, { v: 'aqua', label: 'Aqua' }, { v: 'yellow', label: 'Yellow' }, { v: 'black', label: 'Black, or white in dark mode' }
+];
+const USUAL: Colors = { a: 'orange', b: 'blue', both: 'black', pet: 'yellow' };
+export function colorsOf(saved?: Partial<Colors>): Colors {
+  const c = { ...USUAL, ...saved }; const all = Object.values(c);
+  // Never trust a mix that leaves two of them alike or names a color this version doesn't have.
+  return new Set(all).size === all.length && all.every((v) => PALETTE.some((p) => p.v === v)) ? c : USUAL;
+}
+// Takes the color; whoever had it gets the old one, so no two are ever alike.
+export function pickColor(now: Colors, who: Who, v: Color): Colors {
+  const had = (Object.keys(now) as Who[]).find((w) => now[w] === v);
+  return { ...now, ...(had && { [had]: now[who] }), [who]: v };
+}
+const toned = (c: Color) => ({ bg: `var(--c-${c})`, fg: `var(--c-${c}-fg)`, ink: `var(--c-${c}-ink)` });
+export type Tones = Record<Who, ReturnType<typeof toned>>;
 
 // Who a to-do is for. Once the pet's name is removed, its to-dos belong to both people.
 export const todoWho = (t: Todo, pet?: string): Who => (pet && t.pet && t.owner === 'both' ? 'pet' : t.owner);
@@ -25,7 +39,7 @@ interface Data {
 }
 interface Store extends Data {
   backend: Backend; session: Session; meta: Meta; me: Person; partner: Person;
-  name: (o: Who) => string;
+  name: (o: Who) => string; tones: Tones;
   put: <K extends ColName>(col: K, doc: Omit<Collections[K], 'id'> & { id?: string }, log?: string) => void;
   patch: <K extends ColName>(col: K, id: string, p: Partial<Collections[K]>, log?: string) => void;
   del: (col: ColName, id: string, log?: string) => void;
@@ -67,6 +81,8 @@ export function StoreProvider({ backend, session, children }: { backend: Backend
   const store = useMemo<Store>(() => {
     const me = session.me; const partner: Person = me === 'a' ? 'b' : 'a';
     const name = (o: Who) => (o === 'both' ? 'Both' : o === 'pet' ? meta.names.pet || 'Pet' : meta.names[o] || (o === 'a' ? 'Person 1' : 'Person 2'));
+    const c = colorsOf(meta.names.colors);
+    const tones: Tones = { a: toned(c.a), b: toned(c.b), both: toned(c.both), pet: toned(c.pet) };
     const log = (text?: string) => {
       if (!text || backend.mode !== 'cloud') return;
       const a: Activity = { id: newId(), by: me, text: `${name(me)} ${text}`, at: Date.now() };
@@ -114,7 +130,7 @@ export function StoreProvider({ backend, session, children }: { backend: Backend
       importEvents: async (list) => { await backend.addEvents(list); log(`brought in ${list.length} ${list.length === 1 ? 'event' : 'events'} from Apple Calendar`); },
       // Repeating events stay in the planner; the Apple Calendar helper can't change those.
       moveToApple: (list) => list.filter((e) => !e.repeat).forEach((e) => void sync?.add({ title: e.title, date: e.date, time: e.time, owner: e.owner }, e.id)),
-      backend, session, meta, me, partner, name, toast, say: setToast,
+      backend, session, meta, me, partner, name, tones, toast, say: setToast,
       put: (col, doc, l) => { void backend.set(col, { ...doc, id: doc.id || newId() } as never); log(l); },
       patch: (col, id, p, l) => { void backend.update(col, id, p); log(l); },
       del: (col, id, l) => { void backend.remove(col, id); log(l); }
