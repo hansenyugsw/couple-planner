@@ -110,7 +110,7 @@ export default function Shopping() {
                   <span className="struck">{x.name}</span>
                   <span className="small muted-ink">{storeOf(x)}{x.boughtAt ? `, ${when(x.boughtAt)}` : ''}</span>
                 </div>
-                <OwnerTag owner={who || 'both'} text={who ? undefined : 'Who bought it?'} label={`${x.name}: ${who ? `bought by ${name(who)}, change` : 'who bought it?'}`}
+                <OwnerTag owner={who || undefined} text={who ? undefined : 'Who bought it?'} label={`${x.name}: ${who ? `bought by ${name(who)}, change` : 'who bought it?'}`}
                   onClick={() => patch('shop', x.id, { boughtBy: who ? (who === 'a' ? 'b' : 'a') : me })} />
                 <DeleteBtn label={`Remove ${x.name}`} onClick={() => del('shop', x.id)} />
               </div>

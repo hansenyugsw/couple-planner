@@ -1,19 +1,21 @@
-import { useStore, COLORS } from '../lib/store';
+import { useStore, COLORS, todoWho } from '../lib/store';
 import { addDays, DOW, dow, fmtTime, today } from '../lib/dates';
 import { byTime, occurrences } from '../lib/repeat';
 import { mealTitle } from '../lib/cuisines';
+import type { Who } from '../lib/types';
 import { Card, OwnerTag } from '../components/ui';
 import { money, monthTotal } from './Expenses';
 
 export type Go = (tab: string, sub?: string) => void;
 
 export default function Home({ go }: { go: Go }) {
-  const { events, todos, shop, meals, expenses, notes, me, partner, name } = useStore();
+  const { events, todos, shop, meals, expenses, notes, me, partner, name, meta } = useStore();
   const t = today();
   const todays = occurrences(events, t, t).sort(byTime);
   const end = addDays(t, 7);
   const upNext = occurrences(events, addDays(t, 1), end).sort(byTime).slice(0, 5);
   const open = todos.filter((x) => !x.done);
+  const openFor = (p: Who) => open.filter((x) => { const w = todoWho(x, meta.names.pet); return w === p || (p !== 'pet' && w === 'both'); }).length;
   const dueToday = open.filter((x) => x.due && x.due <= t).length;
   const tonight = mealTitle(meals.find((m) => m.date === t));
 
@@ -29,7 +31,7 @@ export default function Home({ go }: { go: Go }) {
         <div className="row between"><h2>Today together</h2><button className="link" onClick={() => go('cal')}>Calendar</button></div>
         {todays.map((e) => (
           <div key={e.id} className="listrow">
-            <span className="stripe" style={{ background: COLORS[e.owner].dot }} />
+            <span className="stripe" style={{ background: COLORS[e.owner].bg }} />
             <div className="grow col"><span className="strong">{e.title}</span><span className="small muted-ink">{fmtTime(e.time)}</span></div>
             <OwnerTag owner={e.owner} />
           </div>
@@ -41,8 +43,9 @@ export default function Home({ go }: { go: Go }) {
         <button className="card tile" onClick={() => go('todo')}>
           <span className="small muted-ink strong">Open to-dos</span>
           <span className="big">{open.length}</span>
-          <span className="small" style={{ color: COLORS[me].fg }}>{name(me)}: {open.filter((x) => x.owner !== partner).length}</span>
-          <span className="small" style={{ color: COLORS[partner].fg }}>{name(partner)}: {open.filter((x) => x.owner !== me).length}</span>
+          <span className="small" style={{ color: COLORS[me].ink }}>{name(me)}: {openFor(me)}</span>
+          <span className="small" style={{ color: COLORS[partner].ink }}>{name(partner)}: {openFor(partner)}</span>
+          {meta.names.pet && <span className="small" style={{ color: COLORS.pet.ink }}>{name('pet')}: {openFor('pet')}</span>}
           {dueToday > 0 && <span className="small" style={{ color: '#C4260B' }}>{dueToday} due today</span>}
         </button>
         <button className="card tile" onClick={() => go('shop')}>
@@ -58,7 +61,7 @@ export default function Home({ go }: { go: Go }) {
         {upNext.map((e) => (
           <div key={e.id + e.date} className="row upnext">
             <span className="daylbl">{DOW[dow(e.date)]}</span>
-            <i className="dot" style={{ background: COLORS[e.owner].dot }} />
+            <i className="dot" style={{ background: COLORS[e.owner].bg }} />
             <span className="grow">{e.title}</span>
             <span className="small muted-ink">{fmtTime(e.time)}</span>
           </div>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useStore } from '../lib/store';
+import { COLORS, useStore } from '../lib/store';
 import { addMonths, MONTHS, monthKey, parse, short, today } from '../lib/dates';
 import type { Person } from '../lib/types';
 import { Card, DeleteBtn, Field, Pills } from '../components/ui';
@@ -54,8 +54,8 @@ export default function Expenses() {
             <span className="barval">{money(c.n)}</span>
           </div>
         ))}
-        <div className="row between small"><span style={{ color: '#1D4FB0', fontWeight: 600 }}>{name(me)} paid</span><span>{money(paid(me))}</span></div>
-        <div className="row between small"><span style={{ color: '#A4440C', fontWeight: 600 }}>{name(partner)} paid</span><span>{money(paid(partner))}</span></div>
+        <div className="row between small"><span style={{ color: COLORS[me].ink, fontWeight: 600 }}>{name(me)} paid</span><span>{money(paid(me))}</span></div>
+        <div className="row between small"><span style={{ color: COLORS[partner].ink, fontWeight: 600 }}>{name(partner)} paid</span><span>{money(paid(partner))}</span></div>
       </Card>
 
       {form ? (

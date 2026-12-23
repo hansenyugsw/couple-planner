@@ -10,6 +10,7 @@ export default function Settings() {
   const { meta, backend, session, me, name, say } = useStore();
   const [a, setA] = useState(meta.names.a);
   const [b, setB] = useState(meta.names.b);
+  const [pet, setPet] = useState(meta.names.pet || '');
   const code = backend.household;
 
   const share = async () => {
@@ -18,14 +19,21 @@ export default function Settings() {
     await navigator.clipboard?.writeText(text); say('Invite copied. Paste it in a message to your partner.');
   };
 
+  const saveNames = () => {
+    const { pet: _, ...rest } = meta.names;
+    void backend.setMeta({ names: { ...rest, a: a.trim() || 'Person 1', b: b.trim() || 'Person 2', ...(pet.trim() && { pet: pet.trim() }) } });
+    say('Names saved.');
+  };
+
   return (
     <>
       <Card>
         <h3>Your names</h3>
         <Field label="Person 1" value={a} onChange={(e) => setA(e.target.value)} placeholder="Person 1" />
         <Field label="Person 2" value={b} onChange={(e) => setB(e.target.value)} placeholder="Person 2" />
-        <p className="hint">On this phone you are {name(me)}.</p>
-        <button className="primary" onClick={() => { void backend.setMeta({ names: { ...meta.names, a: a.trim() || 'Person 1', b: b.trim() || 'Person 2' } }); say('Names saved.'); }}>Save names</button>
+        <Field label="Pet" value={pet} onChange={(e) => setPet(e.target.value)} placeholder="Pet (optional)" />
+        <p className="hint">Add a pet's name to give it to-dos. On this phone you are {name(me)}.</p>
+        <button className="primary" onClick={saveNames}>Save names</button>
       </Card>
 
       {backend.mode === 'cloud' ? (
