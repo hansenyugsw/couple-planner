@@ -8,7 +8,8 @@ const OF_DISH: Record<string, string> = {
 export const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 export const cuisineOfDish = (dish: string) => OF_DISH[dish] || '';
 export const cuisineOf = (m?: Meal) => (m ? m.cuisine ?? cuisineOfDish(m.name) : '');
-export const mealTitle = (m?: Meal) => (m ? m.name || (m.cuisine ? `${m.cuisine} night` : '') : '');
+const HOW_TITLE = { cooked: 'Cooking at home', takeout: 'Takeout night' };
+export const mealTitle = (m?: Meal) => (m ? m.name || (m.cuisine ? `${m.cuisine} night` : m.how ? HOW_TITLE[m.how] : '') : '');
 
 // Any cuisine except the ones to avoid; '' when none is left.
 export function randomCuisine(list: string[], avoid: string[]) {
