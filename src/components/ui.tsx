@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { COLORS, useStore } from '../lib/store';
+import { useStore } from '../lib/store';
 import type { Owner, Who } from '../lib/types';
 
 export function Check({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) {
@@ -11,7 +11,7 @@ export function Check({ on, label, onClick }: { on: boolean; label: string; onCl
 }
 
 export function OwnerTag({ owner, onClick, label, text }: { owner?: Who; onClick?: () => void; label?: string; text?: string }) {
-  const { name } = useStore(); const c = owner ? COLORS[owner] : { bg: 'var(--gray-soft)', fg: 'var(--ink2)' };
+  const { name, tones } = useStore(); const c = owner ? tones[owner] : { bg: 'var(--gray-soft)', fg: 'var(--ink2)' };
   const style = { background: c.bg, color: c.fg };
   return onClick
     ? <button className="tag" style={style} onClick={onClick} aria-label={label}>{text || (owner && name(owner))}</button>
@@ -21,10 +21,11 @@ export function OwnerTag({ owner, onClick, label, text }: { owner?: Who; onClick
 export function Pills<T extends string>({ value, options, onChange, label }: {
   value: T; options: { v: T; label: string; tone?: Who }[]; onChange: (v: T) => void; label?: string;
 }) {
+  const { tones } = useStore();
   return (
     <div className="pills" role="group" aria-label={label}>
       {options.map((o) => {
-        const on = o.v === value; const c = o.tone ? { ...COLORS[o.tone], line: COLORS[o.tone].bg } : { bg: 'var(--accent-soft)', fg: 'var(--accent-dark)', line: 'var(--accent)' };
+        const on = o.v === value; const c = o.tone ? { ...tones[o.tone], line: tones[o.tone].bg } : { bg: 'var(--accent-soft)', fg: 'var(--accent-dark)', line: 'var(--accent)' };
         return (
           <button key={o.v} className="pill" aria-pressed={on} onClick={() => onChange(o.v)}
             style={on ? { background: c.bg, color: c.fg, borderColor: c.line } : undefined}>{o.label}</button>

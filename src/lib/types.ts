@@ -31,8 +31,11 @@ export interface Activity { id: string; by: Person; text: string; at: number }
 // hiddenStores: ready-made shops they removed.
 // cuisines: the ones they cook, for random picks. There are no built-in ones, on purpose.
 // pet: the pet's name, if there is one to give to-dos to.
+// colors: who has which color. Missing means the usual ones.
 // They sit inside names because that is the only household field the published Firestore rules let members change.
-export interface Meta { names: { a: string; b: string; helper?: string; stores?: string[]; hiddenStores?: string[]; cuisines?: string[]; pet?: string } }
+export interface Meta { names: { a: string; b: string; helper?: string; stores?: string[]; hiddenStores?: string[]; cuisines?: string[]; pet?: string; colors?: Partial<Colors> } }
+export type Color = 'orange' | 'blue' | 'aqua' | 'yellow' | 'black';
+export type Colors = Record<Who, Color>;
 export type SharedList = 'stores' | 'hiddenStores' | 'cuisines';
 
 export interface Collections {

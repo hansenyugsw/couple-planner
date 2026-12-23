@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { COLORS, useStore } from '../lib/store';
+import { useStore } from '../lib/store';
 import { addMonths, MONTHS, monthKey, parse, short, today } from '../lib/dates';
 import type { Person } from '../lib/types';
 import { Card, DeleteBtn, Field, Pills } from '../components/ui';
@@ -12,7 +12,7 @@ export function monthTotal(expenses: { amount: number; date: string }[], key = m
 }
 
 export default function Expenses() {
-  const { expenses, me, partner, name, put, patch, del, say } = useStore();
+  const { expenses, me, partner, name, put, patch, del, say, tones } = useStore();
   const [month, setMonth] = useState(today().slice(0, 7) + '-01');
   const [form, setForm] = useState(false);
   const [what, setWhat] = useState('');
@@ -54,8 +54,8 @@ export default function Expenses() {
             <span className="barval">{money(c.n)}</span>
           </div>
         ))}
-        <div className="row between small"><span style={{ color: COLORS[me].ink, fontWeight: 600 }}>{name(me)} paid</span><span>{money(paid(me))}</span></div>
-        <div className="row between small"><span style={{ color: COLORS[partner].ink, fontWeight: 600 }}>{name(partner)} paid</span><span>{money(paid(partner))}</span></div>
+        <div className="row between small"><span style={{ color: tones[me].ink, fontWeight: 600 }}>{name(me)} paid</span><span>{money(paid(me))}</span></div>
+        <div className="row between small"><span style={{ color: tones[partner].ink, fontWeight: 600 }}>{name(partner)} paid</span><span>{money(paid(partner))}</span></div>
       </Card>
 
       {form ? (
